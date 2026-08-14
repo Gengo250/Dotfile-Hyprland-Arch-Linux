@@ -1,25 +1,38 @@
+#!/usr/bin/env bash
 
-CONNECTION_TYPE=$(nmcli -t -f TYPE,STATE device | grep -E "^ethernet:connected$|^wifi:connected$" | awk -F: '{print $1}')
+set -u
 
-if [[ "$CONNECTION_TYPE" == "ethernet" ]]; then
-    echo "󰈀"  # Replace with your preferred LAN icon
-elif [[ "$CONNECTION_TYPE" == "wifi" ]]; then
-    STRENGTH=$(nmcli -f IN-USE,SIGNAL dev wifi | grep '*' | awk '{print $2}')
-    
-    if (( STRENGTH > 80 )); then
-        echo "󰤨"
-    elif (( STRENGTH > 60 )); then
-        echo "󰤥"
-    elif (( STRENGTH > 40 )); then
-        echo "󰤢"
-    elif (( STRENGTH > 20 )); then
-        echo "󰤟"
-    elif (( STRENGTH >= 0 )); then
-        echo "󰤯"
+run_nmcli() {
+    timeout 2s nmcli "$@" 2>/dev/null
+}
+
+connection_type=$(
+    run_nmcli -t -f TYPE,STATE device |
+        awk -F: '$2 == "connected" && ($1 == "wifi" || $1 == "ethernet") { print $1; exit }'
+)
+
+if [[ "$connection_type" == "ethernet" ]]; then
+    printf '󰈀\n'
+elif [[ "$connection_type" == "wifi" ]]; then
+    strength=$(
+        run_nmcli -t -f IN-USE,SIGNAL dev wifi |
+            awk -F: '$1 == "*" { print $2; exit }'
+    )
+    strength=${strength:-0}
+
+    if (( strength > 80 )); then
+        printf '󰤨\n'
+    elif (( strength > 60 )); then
+        printf '󰤥\n'
+    elif (( strength > 40 )); then
+        printf '󰤢\n'
+    elif (( strength > 20 )); then
+        printf '󰤟\n'
+    elif (( strength >= 0 )); then
+        printf '󰤯\n'
     else
-        echo "󰤭"
+        printf '󰤭\n'
     fi
 else
-    echo "󰤭"
+    printf '󰤭\n'
 fi
-

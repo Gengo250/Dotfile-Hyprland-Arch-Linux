@@ -1,5 +1,5 @@
 .calendar-container {
-  padding: 4px;
+  padding: 8px;
   border-radius: 12px;
   background-color: $background;
   color: $foreground;
@@ -8,18 +8,26 @@
 
 
 .calendar-title {
-  font-size: 20px;
+  font-size: 1rem;
   font-weight: bold;
   color: $color1;
 }
 
+.calendar-today-label {
+  color: $color2;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
 .weekdays .label {
   color: $color3;
+  font-size: 0.75rem;
 }
 
 .calendar-grid .day {
-  min-width: 22px;
-  margin: 2px;
+  min-width: 18px;
+  margin: 0;
+  font-size: 0.78rem;
 }
 
 .calendar-grid .today {
@@ -27,6 +35,5 @@
   background-color: $color2;
   border-radius: 6px;
   font-weight: bold;
-  padding: 2px;
+  padding: 1px 2px;
 }
-

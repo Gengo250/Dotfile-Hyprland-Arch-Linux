@@ -31,11 +31,11 @@
                 :space-evenly "true"
                 :spacing "16"
             (button :class "prev"
-                    :onclick "playerctl --player=ncspot previous" "")
+                    :onclick "playerctl --player=spotify previous" "")
             (button :class "pause"
-                    :onclick "playerctl --player=ncspot play-pause" "")
+                    :onclick "playerctl --player=spotify play-pause" "")
             (button :class "next"
-                    :onclick "playerctl --player=ncspot next" "")))))))
+                    :onclick "playerctl --player=spotify next" "")))))))
 
 
 ;; button test ;;
@@ -105,18 +105,26 @@
   (eventbox :onhover "${eww} update wifi=true"
             :onhoverlost "${eww} update wifi=false"
             :cursor "pointer"
-            :tooltip "Connected to ${current-wifi}"
-  (box  :class "wifi"
-        :orientation "horizontal"
-        :space-evenly "false"
-    (button :class "wifi-icon"
-            :onclick "~/.config/eww/scripts/wifi-menu.sh" wifi-strength)
-    (revealer :transition "slideright"
-              :reveal wifi
-              :duration "300ms"
-              (button :onclick "~/.config/eww/scripts/wifi-menu.sh"
-              (label  :class "wifi-label"
-                      :text current-wifi))))))
+            :tooltip current-wifi
+            :onclick "~/.config/eww/scripts/wifi-menu.sh"
+    (box  :class "wifi"
+          :orientation "horizontal"
+          :space-evenly "false"
+          :valign "center"
+          :spacing "0"
+      (revealer :transition "slideright"
+                :reveal wifi
+                :duration "300ms"
+        (label :class "wifi-label"
+               :valign "center"
+               :tooltip current-wifi
+               :text current-wifi
+               :truncate "true"
+               :limit-width "18"))
+      (label :class "wifi-icon"
+             :valign "center"
+             :tooltip current-wifi
+             :text wifi-strength))))
 
 ;; Volume ;;
 (defwidget volume []
@@ -280,7 +288,7 @@
                               :width "99%"
                               :height "20px"
                               :anchor "top center")
-          :stacking "bg"
+          :stacking "fg"
           :exclusive "true"
           :focusable "false"
           (bar))
@@ -293,4 +301,3 @@
                               :height "60px"
                               :anchor "top right")
           (cal))
-

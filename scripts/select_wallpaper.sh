@@ -1,14 +1,17 @@
-#!/bin/bash
+#!/bin/sh
 
-# Name of the EWW window
-WINDOW_NAME="wallpaper"
-
-# Check if the window is open
-if eww active-windows | grep -q "$WINDOW_NAME"; then
-  # If open, close it
-  eww close "$WINDOW_NAME"
-else
-  # If not open, open it
-  eww open "$WINDOW_NAME"
+# Entrada preservada do atalho SUPER+SHIFT+W. O frontend QML fornece a
+# transicao real entre cards; o Rofi aprovado permanece como fallback intacto.
+if [ "${1:-}" = "--rofi" ]; then
+    shift
+    exec "$HOME/scripts/select_wallpaper_rofi.sh" "$@"
 fi
 
+"$HOME/scripts/select_wallpaper_qml.sh" "$@"
+status=$?
+
+if [ "$status" -eq 75 ]; then
+    exec "$HOME/scripts/select_wallpaper_rofi.sh" "$@"
+fi
+
+exit "$status"

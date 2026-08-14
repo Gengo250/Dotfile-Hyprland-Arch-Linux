@@ -1,10 +1,52 @@
-(deflisten notifs :initial "" `python ~/.config/eww/scripts/notification_handler.py`)
+(deflisten notifs :initial "[]" `python ~/.config/eww/scripts/notification_handler.py`)
+
+(defwidget notification-card [notif]
+  (box :class "notification-card ${notif.app_class} urgency-${notif.urgency} icon-${notif.icon_kind}"
+       :orientation "horizontal"
+       :space-evenly false
+    (box :class "notification-icon-frame"
+         :halign "center"
+         :valign "center"
+      (image :class "notification-icon"
+             :image-width 44
+             :image-height 44
+             :path {notif.icon_path}))
+    (box :class "notification-copy"
+         :orientation "vertical"
+         :hexpand true
+         :space-evenly false
+      (label :class "notification-source"
+             :halign "start"
+             :text {notif.app_label})
+      (label :class "notification-summary"
+             :halign "start"
+             :justify "left"
+             :truncate true
+             :limit-width 34
+             :text {notif.summary})
+      (label :class "notification-body"
+             :halign "start"
+             :justify "left"
+             :wrap true
+             :limit-width 34
+             :text {notif.body}))
+    (button :class "notification-close"
+            :valign "start"
+            :tooltip "Fechar notificacao"
+            :onclick "gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications --method org.freedesktop.Notifications.CloseNotification ${notif.id} >/dev/null"
+      "×")))
 
 (defwindow notifications
-           :monitor 0
-           :geometry (geometry :x "2%"
-                               :y "2%"
-                               :anchor "top right")
-           :stacking "overlay"
-           :hexpand true
-           (literal :content notifs))
+  :monitor '[1, 0]'
+  :geometry (geometry :x "8px"
+                      :y "2%"
+                      :anchor "top right")
+  :stacking "overlay"
+  :focusable "none"
+  :namespace "eww-notifications"
+  :hexpand true
+  (box :class "notifications"
+       :orientation "vertical"
+       :space-evenly false
+    (for notif in notifs
+      (notification-card :notif {notif}))))

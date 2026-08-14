@@ -8,7 +8,7 @@
           (box :orientation "vertical"
                (for wallpaper in wallpapers
                  (eventbox  :class "image-container"
-                            :onclick "~/zenities/.config/eww/scripts/change-wallpaper.sh ${wallpaper}"
+                            :onclick "setsid -f ~/zenities/.config/eww/scripts/change-wallpaper.sh ${wallpaper} >/dev/null 2>&1"
                             (box  :class "image-list-preview"
                                   :width 300;
                                   :height 200;

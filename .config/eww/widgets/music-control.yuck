@@ -5,17 +5,31 @@
     (box :class "music-widget"
          :orientation "horizontal"
          :space-evenly "false"
-         :halign "center"
+         :halign "fill"
+         :valign "fill"
+         :vexpand "true"
+         :hexpand "true"
       (box :class "song-cover-art-widget"
+           :width 120
+           :height 120
+           :halign "center"
+           :valign "center"
            :vexpand "false"
            :hexpand "false"
            :style { "background-image: url('" + (current-music-cover != "" ? current-music-cover : music-placeholder) + "');" });
       (box :class "parentbox-widget"
            :orientation "vertical"
+           :spacing 10
+           :halign "fill"
+           :valign "center"
+           :vexpand "false"
+           :hexpand "true"
         (label :text {music != "" ? "${music}" : "No music playing"}
+               :xalign 0
                :truncate "true"
                :limit-width "25")
         (label :text {artist != "" ? "${artist}" : "No artist"}
+               :xalign 0
                :truncate "true"
                :class "artist-widget"
                :limit-width "25")
@@ -27,17 +41,16 @@
                :onchange "~/.config/eww/scripts/set-music-seek.sh {}")
       (box :class "music-control-widget"
            :space-evenly "true"
-           :spacing "24"
+           :spacing "16"
         (button :class "prev-widget"
-                :onclick "playerctl --player=ncspot previous" "")
+                :onclick "playerctl --player=spotify previous" "")
         (button :class "pause-widget"
-                :onclick "playerctl --player=ncspot play-pause" "")
+                :onclick "playerctl --player=spotify play-pause" "")
         (button :class "next-widget"
-                :onclick "playerctl --player=ncspot next" ""))))))
+                :onclick "playerctl --player=spotify next" ""))))))
 
 (defwindow music-window
-  :monitor 0
-  :geometry (geometry :x "0.8%" :y "355px" :anchor "top right")
+  :monitor '[1, 0]'
+  :geometry (geometry :x "0.8%" :y "616px" :width "320px" :height "208px" :anchor "top right")
   :stacking "bg"
   (music-widget))
-

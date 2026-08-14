@@ -31,7 +31,33 @@ typeset -g POWERLEVEL9K_INSTANT_PROMPT=off
 eval "$(zoxide init zsh)"
 
 # run neofetch on launch
-neofetch
+#neofetch
+
+#### ===== HISTÓRICO (Zsh) =====
+export HISTFILE="$HOME/.zsh_history"
+export HISTSIZE=50000
+export SAVEHIST=50000
+setopt APPEND_HISTORY INC_APPEND_HISTORY SHARE_HISTORY
+setopt HIST_IGNORE_DUPS HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE HIST_VERIFY
+[[ -f "$HISTFILE" ]] || { : >| "$HISTFILE"; chmod 600 "$HISTFILE"; }
+
+#### ===== SETAS ↑/↓ =====
+bindkey -e
+export KEYTIMEOUT=1
+
+# Se tiver o plugin history-substring-search, use ele; senão, usa up/down padrão
+if (( $+functions[history-substring-search-up] )); then
+  bindkey -M emacs '^[[A' history-substring-search-up
+  bindkey -M emacs '^[[B' history-substring-search-down
+  bindkey -M vicmd  'k'   history-substring-search-up
+  bindkey -M vicmd  'j'   history-substring-search-down
+else
+  bindkey '\e[A' up-line-or-history
+  bindkey '\e[B' down-line-or-history
+  bindkey '^[[A' up-line-or-history
+  bindkey '^[[B' down-line-or-history
+fi
+
 
 eval $(thefuck --alias)
 source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
@@ -43,3 +69,8 @@ export PATH=$PATH:$ANDROID_HOME/platform-tools
 export PATH=$PATH:$ANDROID_HOME/emulator
 export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin
 
+source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
+export ANDROID_HOME="$HOME/Android/Sdk"
+export PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools"
+export PATH="$HOME/.npm-global/bin:$PATH"
+alias ltspice='wine "$HOME/.wine/drive_c/Program Files/ADI/LTspice/LTspice.exe"'

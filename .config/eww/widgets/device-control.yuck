@@ -20,6 +20,7 @@
 (defwidget volume-control-bar []
   (eventbox :cursor "pointer"
         (scale :class "volume-control-bar"
+               :hexpand "true"
                :value current-volume
                :orientation "horizontal"
                :max 101
@@ -40,6 +41,7 @@
 (defwidget brightness-control-bar []
   (eventbox :cursor "pointer"
         (scale :class "brightness-control-bar"
+               :hexpand "true"
                :value current-brightness
                :orientation "horizontal"
                :max 101
@@ -79,9 +81,9 @@
         :orientation "horizontal"
         :space-evenly "false"
         :spacing 10
-        :halign "start"
+        :halign "fill"
         :vexpand "false"
-        :hexpand "false"
+        :hexpand "true"
         (volume-control)
         (volume-control-bar)))
 
@@ -91,9 +93,9 @@
         :orientation "horizontal"
         :space-evenly "false"
         :spacing 10
-        :halign "start"
+        :halign "fill"
         :vexpand "false"
-        :hexpand "false"
+        :hexpand "true"
         (brightness-control)
         (brightness-control-bar)))
 
@@ -103,9 +105,9 @@
         :orientation "horizontal"
         :space-evenly "true"
         :spacing 10
-        :halign "start"
+        :halign "fill"
         :vexpand "false"
-        :hexpand "false"
+        :hexpand "true"
         (wifi-control)
         (bluetooth-control)
         (idle-control)
@@ -115,11 +117,12 @@
 (defwidget controls []
   (box :class "controls"
        :orientation "vertical"
-       :space-evenly "false"
+       :space-evenly "true"
        :spacing 8
-       :halign "start"
-       :vexpand "false"
-       :hexpand "false"
+       :halign "fill"
+       :valign "fill"
+       :vexpand "true"
+       :hexpand "true"
        (bar-controls)
        (toprow-controls)))
 
@@ -129,9 +132,9 @@
        :orientation "vertical"
        :space-evenly "true"
        :spacing 8
-       :halign "start"
+       :halign "fill"
        :vexpand "false"
-       :hexpand "false"
+       :hexpand "true"
        (volume-controls)
        (brightness-controls)))
 
@@ -140,13 +143,10 @@
   :monitor '[1, 0]'
   :geometry (geometry :x "0.8%"
                       :y "16px"
-                      :width "10%"
-                      :height "0%"
+                      :width "320px"
+                      :height "208px"
                       :anchor "top right")
-  :stacking "bg"
+  :stacking "fg"
   :exclusive "false"
   :focusable "false"
   (controls))
-
-
-

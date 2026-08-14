@@ -1,9 +1,7 @@
-# WAYBAR START
-#
-# by Abuku (2024)
+#!/usr/bin/env bash
+set -e
 
-# Kill all hyprpaper instance
-killall hyprpaper
-
-# Reload hyprpaper
-hyprpaper 
+pkill -x mpvpaper 2>/dev/null || true
+pkill -x hyprpaper 2>/dev/null || true
+sleep 0.1
+nohup hyprpaper >/dev/null 2>&1 &

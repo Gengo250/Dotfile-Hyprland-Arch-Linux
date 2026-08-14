@@ -1,0 +1,27 @@
+{
+    "wallpaper": "/home/gengo/wallpapers/2020.jpg",
+    "alpha": "100",
+    "special": {
+        "background": "#0f0d11",
+        "foreground": "#d5d9d7",
+        "cursor": "#d5d9d7"
+    },
+    "colors": {
+        "color0": "#0f0d11",
+        "color1": "#6B7E81",
+        "color2": "#3D8683",
+        "color3": "#699496",
+        "color4": "#999D9B",
+        "color5": "#B1B0AF",
+        "color6": "#C9B2B0",
+        "color7": "#d5d9d7",
+        "color8": "#959796",
+        "color9": "#6B7E81",
+        "color10": "#3D8683",
+        "color11": "#699496",
+        "color12": "#999D9B",
+        "color13": "#B1B0AF",
+        "color14": "#C9B2B0",
+        "color15": "#d5d9d7"
+    }
+}

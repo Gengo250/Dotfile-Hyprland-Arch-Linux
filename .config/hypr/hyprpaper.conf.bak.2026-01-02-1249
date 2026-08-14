@@ -1,0 +1,4 @@
+ipc = on
+splash = false
+preload = $HOME/wallpapers/124.jpg
+wallpaper = ,$HOME/wallpapers/124.jpg

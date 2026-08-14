@@ -14,9 +14,9 @@
 ;;;;;;;;;;;;;;;;;;;;;
 
 ;;;;; Deflistens ;;;;;
-(deflisten music :initial "" "playerctl --player=ncspot --follow metadata --format '{{ title }}' || true")
-(deflisten artist :initial "" "playerctl --player=ncspot --follow metadata --format '{{ artist }}' || true")
-(deflisten current-music-cover :initial "" "playerctl --player=ncspot --follow metadata --format {{mpris:artUrl}}")
+(deflisten music :initial "" "playerctl --player=spotify --follow metadata --format '{{ title }}' || true")
+(deflisten artist :initial "" "playerctl --player=spotify --follow metadata --format '{{ artist }}' || true")
+(deflisten current-music-cover :initial "" "playerctl --player=spotify --follow metadata --format {{mpris:artUrl}}")
 ;;;;;;;;;;;;;;;;;;;;;;
 
 ;;;;; Defpolls ;;;;;
@@ -38,10 +38,10 @@
 (defpoll current-disk-detail :interval "1m" :initial "0" "~/.config/eww/scripts/get-disk-detail.sh")
 (defpoll current-memory-detail :interval "10s" :initial "0" "~/.config/eww/scripts/get-memory-detail.sh")
 (defpoll current-music-seek :interval "1s" "~/.config/eww/scripts/get-music-seek.sh")
-(defpoll current-wifi :interval "5s" "~/.config/eww/scripts/get-network.sh")
+(defpoll current-wifi :interval "5s" "bash ~/.config/eww/scripts/get-network.sh")
 (defpoll current-bluetooth :interval "5s" "~/.config/eww/scripts/get-bluetooth.sh")
 (defpoll bluetooth-status :interval "5s" "~/.config/eww/scripts/get-bluetooth-status.sh")
-(defpoll wifi-strength :interval "5s" "~/.config/eww/scripts/get-network-strength.sh")
+(defpoll wifi-strength :interval "5s" "bash ~/.config/eww/scripts/get-network-strength.sh")
 (defpoll volume-icon :interval "1s" "~/.config/eww/scripts/get-volume-icons.sh")
 (defpoll microphone-status :interval "1s" :initial "false" "~/.config/eww/scripts/get-microphone-status.sh")
 (defpoll calendar-day :interval "10h" "date '+%d'")
@@ -59,6 +59,7 @@
 (include "widgets/side-bar.yuck")
 (include "widgets/wallpaper.yuck")
 (include "widgets/resource-monitor.yuck")
+(include "widgets/user-profile.yuck")
 (include "widgets/device-control.yuck")
 (include "widgets/notifications.yuck")
 (include "widgets/custom-calendar.yuck")

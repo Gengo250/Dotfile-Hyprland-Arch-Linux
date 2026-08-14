@@ -1,0 +1,78 @@
+(defpoll profile_data
+  :interval "1m"
+  :initial '{"username":"gengo","hostname":"gengolinux","os":"Arch Linux","shell":"zsh","uptime":"--"}'
+  "~/.config/eww/scripts/get-user-profile.sh")
+
+(defwidget user-profile-card []
+  (box :class "user-profile-card"
+       :orientation "horizontal"
+       :space-evenly "false"
+       :spacing 10
+       :halign "fill"
+       :valign "fill"
+       :hexpand "true"
+       :vexpand "true"
+    (box :class "profile-visual"
+         :orientation "vertical"
+         :space-evenly "false"
+         :spacing 4
+         :halign "center"
+         :valign "center"
+      (image :class "profile-gif"
+             :path "${EWW_CONFIG_DIR}/assets/hiyuki-profile.gif"
+             :image-width 132
+             :image-height 88
+             :preserve-aspect-ratio true)
+      (label :class "profile-gif-caption"
+           ))
+    (box :class "profile-details"
+         :orientation "vertical"
+         :space-evenly "false"
+         :spacing 3
+         :halign "fill"
+         :valign "center"
+         :hexpand "true"
+      (box :class "profile-status"
+           :orientation "horizontal"
+           :space-evenly "false"
+           :spacing 5
+        (label :class "profile-status-dot" :text "●")
+        (label :class "profile-kicker" :text "LOCAL SESSION"))
+      (label :class "profile-username"
+             :text "@${profile_data.username}"
+             :xalign 0
+             :truncate true
+             :limit-width 16)
+      (label :class "profile-hostname"
+             :text {profile_data.hostname}
+             :xalign 0
+             :truncate true
+             :limit-width 18)
+      (box :class "profile-badges"
+           :orientation "horizontal"
+           :space-evenly "false"
+           :spacing 5
+        (label :class "profile-badge profile-badge-primary"
+               :text {profile_data.os})
+        (label :class "profile-badge"
+               :text "HYPR"))
+      (box :class "profile-footer"
+           :orientation "horizontal"
+           :space-evenly "false"
+           :spacing 9
+        (label :class "profile-meta"
+               :text "󰥔 ${profile_data.uptime}")
+        (label :class "profile-meta"
+               :text " ${profile_data.shell}")))))
+
+(defwindow user-profile
+  :monitor '[1, 0]'
+  :geometry (geometry :x "0.8%"
+                      :y "232px"
+                      :width "320px"
+                      :height "160px"
+                      :anchor "top right")
+  :stacking "bg"
+  :exclusive "false"
+  :focusable "false"
+  (user-profile-card))

@@ -1,14 +1,18 @@
 (defpoll custom-calendar :interval "1h" "~/.config/eww/scripts/custom-calendar.sh")
 
 (defwidget calendar-widget []
-  (box :orientation "vertical" :class "calendar-container"
+  (box :orientation "vertical"
+       :class "calendar-container"
+       :halign "fill"
+       :valign "fill"
+       :vexpand "true"
+       :hexpand "true"
     (literal :content custom-calendar)
   ))
 
 (defwindow custom-calendar
-  :monitor 0
-  :geometry (geometry :x "0.8%" :y "475px" :anchor "top right")
+  :monitor '[1, 0]'
+  :geometry (geometry :x "0.8%" :y "832px" :width "320px" :height "208px" :anchor "top right")
   :stacking "bg"
   :focusable false
   (calendar-widget))
-

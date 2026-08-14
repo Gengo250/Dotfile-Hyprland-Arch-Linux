@@ -1,0 +1,8 @@
+[Unit]
+Description=Sincroniza o wallpaper atual com o tema Pixie SDDM
+Documentation=https://github.com/xCaptaiN09/pixie-sddm
+ConditionPathIsDirectory=/var/lib/pixie-sddm
+
+[Service]
+Type=oneshot
+ExecStart=/home/gengo/zenities/scripts/sync-sddm-wallpaper.sh

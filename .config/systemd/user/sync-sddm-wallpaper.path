@@ -1,0 +1,9 @@
+[Unit]
+Description=Observa mudancas no wallpaper do Hyprpaper para o Pixie SDDM
+
+[Path]
+PathModified=/home/gengo/zenities/.config/hypr/hyprpaper.conf
+Unit=sync-sddm-wallpaper.service
+
+[Install]
+WantedBy=default.target

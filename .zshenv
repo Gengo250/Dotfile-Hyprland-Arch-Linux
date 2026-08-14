@@ -1,3 +1,4 @@
+export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/.cargo/bin:$PATH"
 export PATH="$HOME/eww/target/release:$PATH"
 export PATH="$HOME/.local/share/solana/install/releases/stable-6b04e8811190f74ebcd1c95c50fa724c11066dfe/solana-release/bin:$PATH"
@@ -13,6 +14,8 @@ export PATH=$PATH:$ANDROID_HOME/platform-tools
 
 export JAVA_HOME="/usr/lib/jvm/java-11-openjdk"
 export PATH="$JAVA_HOME/bin:$PATH"
+export JAVA_HOME=/usr/lib/jvm/java-26-openjdk
+export PATH="$JAVA_HOME/bin:$PATH"
 
 export SPARK_HOME="/opt/spark"
 export PATH="$PATH:$SPARK_HOME/bin:$SPARK_HOME/sbin"
@@ -21,3 +24,4 @@ export PATH="$PATH:$SPARK_HOME/bin:$SPARK_HOME/sbin"
 if [ -f "$HOME/miniconda3/etc/profile.d/conda.sh" ]; then
     . "$HOME/miniconda3/etc/profile.d/conda.sh"
 fi
+. "$HOME/.cargo/env"

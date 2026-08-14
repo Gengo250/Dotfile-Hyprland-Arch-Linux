@@ -1,0 +1,27 @@
+{
+    "wallpaper": "/home/gengo/wallpapers/36.jpg",
+    "alpha": "100",
+    "special": {
+        "background": "#080E17",
+        "foreground": "#dbded3",
+        "cursor": "#dbded3"
+    },
+    "colors": {
+        "color0": "#080E17",
+        "color1": "#7A939A",
+        "color2": "#7E98A1",
+        "color3": "#8C9E9D",
+        "color4": "#A2AA94",
+        "color5": "#92A6A7",
+        "color6": "#AEB9AD",
+        "color7": "#dbded3",
+        "color8": "#999b93",
+        "color9": "#7A939A",
+        "color10": "#7E98A1",
+        "color11": "#8C9E9D",
+        "color12": "#A2AA94",
+        "color13": "#92A6A7",
+        "color14": "#AEB9AD",
+        "color15": "#dbded3"
+    }
+}

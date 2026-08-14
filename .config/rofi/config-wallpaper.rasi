@@ -1,113 +1,174 @@
 @import "~/.cache/wal/colors-rofi-dark.rasi"
 
-/**
- * Abuku Color Theme
- * User: Abuku
- * Copyright: Hayya U
- */
-
-
 configuration {
-    modi:                       "drun,run";
-    font:                       "Mononoki 14";
-    show-icons:                 true;
-    hover-select:               false;
-    scroll-method:              1;
-    me-select-entry:            "";
-    me-accept-entry:            "MousePrimary";
-    drun-display-format:        "{name}";
-    window-format:              "{w} · {c} · {t}";
-    
+    font:                    "Iosevka 14";
+    show-icons:              true;
+    hover-select:            false;
+    scroll-method:           1;
+    click-to-exit:           true;
+
+    // As setas controlam a faixa. A edicao invisivel do filtro continua
+    // disponivel por Control+B/Control+F e Backspace.
+    kb-row-left:             "Left,Control+Page_Up";
+    kb-row-right:            "Right,Control+Page_Down";
+    kb-row-up:               "Up,Control+p";
+    kb-row-down:             "Down,Control+n";
+    kb-move-char-back:       "Control+b";
+    kb-move-char-forward:    "Control+f";
+    me-select-entry:         "";
+    me-accept-entry:         "MousePrimary";
+}
+
+* {
+    background-color: transparent;
+    text-color:       rgba(255, 255, 255, 92%);
 }
 
 window {
-    width:                        350px;
-    x-offset:                     0px;
-    y-offset:                     0px;
-    spacing:                      0px;
-    padding:                      10px;
-    margin:                       0px; 
-    border:                       0px;
-    border-color:                 transparent;
-    cursor:                       "default";
-    transparency:                 "real";
-    location:                     center;
-    anchor:                       center;
-    fullscreen:                   false;
-    enabled:                      true;
-    border-radius:                12px;
+    fullscreen:       true;
+    padding:          0;
+    border:           0;
+    border-radius:    0;
+    background-color: #080a0c;
+    transparency:     "real";
+    cursor:           "default";
+    children:         [ mainbox ];
 }
 
 mainbox {
-    enabled:                      true;
-    orientation:                  vertical;
-    spacing:                      0px;
-    margin:                       0px;
-    background-color:             transparent;
-    children:                     ["listbox"];
+    orientation:      vertical;
+    children:         [ spacer-top, listview, selection-footer, spacer-bottom ];
+    background-color: rgba(0, 0, 0, 14%);
 }
 
-listbox {
-    spacing:                     4px;
-    background-color:            transparent;
-    orientation:                 vertical;
-    children:                    [ "inputbar", "listview" ];
-}
-
-listview {
-    columns: 1;
-    lines: 3;
-    fixed-height: true;
-    fixed-columns: true;
-    cycle: false;
-    scrollbar: false;
-    border: 0px solid;
-}
-
-
-prompt {
-    padding: 0 5px 0 5px;
-}
-
-inputbar {
-    children: ["prompt", "entry"];
-    spacing: 2px;
-    border-radius: 8px;
-    padding: 4px;
-}
-
-entry {
-    placeholder: "select";
-    padding: 2px;
-}
-
-
-listview{
-    border-radius: 8px;
-}
-
-element {
-    spacing: 0;
-    margin: 0;
-    padding: 4px;
-    border: 0px solid;
-    border-radius: 0;
+spacer-top,
+spacer-bottom {
+    expand:           true;
     background-color: transparent;
 }
 
-element normal.normal {
-	background-color: transparent;
+inputbar {
+    enabled:          false;
 }
 
-element alternate.normal {
-	background-color: transparent;
+listview {
+    columns:           5;
+    lines:             1;
+    flow:              horizontal;
+    layout:            vertical;
+    fixed-height:      true;
+    fixed-columns:     true;
+    dynamic:           false;
+    cycle:             true;
+    scrollbar:         false;
+    spacing:           34px;
+    padding:           0;
+    border:            0;
+    expand:            false;
+    background-color:  transparent;
 }
 
-element selected.active {
-	text-color: @background;
+element {
+    orientation:       vertical;
+    children:          [ element-icon ];
+    width:             260px;
+    height:            520px;
+    margin:            0;
+    padding:           0;
+    border:            0;
+    border-radius:     18px;
+    background-color:  transparent;
+    cursor:            pointer;
+    expand:            false;
 }
 
-element selected.normal {
-	text-color: @background;
+element-icon {
+    size:              520px;
+    margin:            50px 25px;
+    squared:           false;
+    border:            1px;
+    border-color:      rgba(255, 255, 255, 12%);
+    border-radius:     16px;
+    background-color:  transparent;
+    horizontal-align:  0.5;
+    vertical-align:    0.5;
+    expand:            true;
 }
 
+element selected {
+    width:             260px;
+    height:            520px;
+    margin:            0;
+    background-color:  transparent;
+}
+
+element normal.normal,
+element normal.active,
+element normal.urgent,
+element alternate.normal,
+element alternate.active,
+element alternate.urgent,
+element selected.normal,
+element selected.active,
+element selected.urgent {
+    background-color:  transparent;
+}
+
+element-icon selected {
+    margin:            0;
+    border:            3px;
+    border-color:      rgba(255, 255, 255, 78%);
+    border-radius:     19px;
+    background-color:  transparent;
+}
+
+selection-footer {
+    orientation:       horizontal;
+    children:          [ textbox-current-entry ];
+    expand:            false;
+    margin:            10px 0 0;
+    background-color:  transparent;
+}
+
+textbox-current-entry {
+    expand:            true;
+    font:              "Iosevka Medium 10";
+    text-color:        rgba(255, 255, 255, 74%);
+    horizontal-align:  0.5;
+    vertical-align:    0.5;
+    background-color:  transparent;
+}
+
+@media ( enabled: env(WALLPAPER_SELECTOR_WIDE, false) ) {
+    listview {
+        columns:        7;
+        spacing:        52px;
+    }
+
+    element {
+        width:          370px;
+        height:         740px;
+        margin:         0;
+    }
+
+    element selected {
+        width:          370px;
+        height:         740px;
+        margin:         0;
+    }
+
+    element-icon {
+        size:           740px;
+        margin:         65px 32px;
+        border-radius:  16px;
+    }
+
+    element-icon selected {
+        margin:         0;
+        border-radius:  19px;
+    }
+
+    textbox-current-entry {
+        font:           "Iosevka Medium 12";
+    }
+}

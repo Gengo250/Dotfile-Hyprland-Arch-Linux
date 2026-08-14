@@ -15,6 +15,16 @@ STATE=$(echo "$INFO" | awk -F: '/state:/ {gsub(/^[ \t]+/, "", $2); print $2}')
 TIME_EMPTY=$(echo "$INFO" | awk -F: '/time to empty:/ {gsub(/^[ \t]+/, "", $2); print $2}')
 TIME_FULL=$(echo "$INFO" | awk -F: '/time to full:/  {gsub(/^[ \t]+/, "", $2); print $2}')
 
+# Enquanto estiver conectado, o UPower pode não fornecer uma estimativa.
+# Mostra um estado útil no tooltip em vez do fallback "—".
+if [ "$STATE" = "charging" ]; then
+  echo "⚡ Carregando"
+  exit 0
+elif [ "$STATE" = "fully-charged" ]; then
+  echo "✓ Fully charged"
+  exit 0
+fi
+
 # escolhe qual tempo usar
 if [ "$STATE" = "discharging" ] && [ -n "$TIME_EMPTY" ]; then
   RAW_TIME="$TIME_EMPTY"
@@ -71,4 +81,3 @@ if [ "$M" -eq 0 ]; then
 else
   echo "${H}h ${M}min"
 fi
-

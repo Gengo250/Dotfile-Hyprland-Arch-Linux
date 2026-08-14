@@ -3,8 +3,8 @@ CHOICE=$(printf "\n󰖩\n\n\n" | rofi -dmenu -replace -config ~/.con
 case "$CHOICE" in "")
   sh ~/scripts/volume.sh
   ;;
-"")
-  sh ~/scripts/wifi_settings.sh
+"󰖩"|"")
+  "$HOME/scripts/wifi_settings.sh"
   ;;
 "")
   sh ~/scripts/bluetooth.sh

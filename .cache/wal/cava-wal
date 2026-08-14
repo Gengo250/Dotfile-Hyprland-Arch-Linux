@@ -1,0 +1,14 @@
+[color]
+
+gradient = 0
+
+horizontal_gradient = 1
+
+horizontal_gradient_color_1 = '#A29368'
+horizontal_gradient_color_2 = '#2C668D'
+horizontal_gradient_color_3 = '#60728A'
+horizontal_gradient_color_4 = '#9D6492'
+horizontal_gradient_color_5 = '#668E9E'
+horizontal_gradient_color_6 = '#49A4C7'
+horizontal_gradient_color_7 = '#c4c8c7'
+horizontal_gradient_color_8 = '#898c8b'

@@ -1,0 +1,79 @@
+.user-profile-card {
+  background: linear-gradient(135deg,
+    mix($background, $color4, 94%),
+    $background 68%);
+  color: $foreground;
+  padding: 10px;
+  border-radius: 12px;
+}
+
+.profile-visual {
+  min-width: 132px;
+  padding: 7px 5px 5px;
+  border-radius: 9px;
+  border: 1px solid mix($background, $color4, 72%);
+  background-color: mix($background, $color4, 88%);
+}
+
+.profile-gif {
+  min-width: 132px;
+  min-height: 88px;
+}
+
+.profile-gif-caption {
+  color: mix($foreground, $color4, 58%);
+  font-size: 0.62rem;
+  letter-spacing: 1px;
+}
+
+.profile-details {
+  min-width: 132px;
+}
+
+.profile-status-dot {
+  color: $color2;
+  font-size: 0.55rem;
+}
+
+.profile-kicker {
+  color: mix($foreground, $color4, 62%);
+  font-size: 0.62rem;
+  letter-spacing: 1px;
+}
+
+.profile-username {
+  color: $foreground;
+  font-size: 1.28rem;
+  font-weight: 800;
+}
+
+.profile-hostname {
+  color: mix($foreground, $background, 76%);
+  font-size: 0.72rem;
+}
+
+.profile-badges {
+  margin-top: 3px;
+}
+
+.profile-badge {
+  color: mix($foreground, $color4, 76%);
+  background-color: mix($background, $color4, 82%);
+  border-radius: 5px;
+  padding: 2px 5px;
+  font-size: 0.6rem;
+}
+
+.profile-badge-primary {
+  color: $background;
+  background-color: mix($color4, $foreground, 90%);
+}
+
+.profile-footer {
+  margin-top: 3px;
+}
+
+.profile-meta {
+  color: mix($foreground, $background, 72%);
+  font-size: 0.65rem;
+}

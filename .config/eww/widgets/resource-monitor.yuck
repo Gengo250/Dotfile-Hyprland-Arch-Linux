@@ -3,6 +3,9 @@
     (box  :class "temperature-bar"
           :tooltip "CPU Temperature: ${current-temperature}°C"
           :orientation "vertical"
+          :halign "center"
+          :valign "center"
+          :hexpand "true"
           :space-evenly "false"
           :spacing "2"
         (button :class "temperature-bar-icon" "TMP")
@@ -18,6 +21,9 @@
     (box  :class "storage-bar"
           :tooltip "${current-disk-detail} free"
           :orientation "vertical"
+          :halign "center"
+          :valign "center"
+          :hexpand "true"
           :space-evenly "false"
           :spacing "2"
         (button :class "storage-bar-icon" "DSK")
@@ -33,6 +39,9 @@
     (box  :class "cpu-bar"
           :tooltip "CPU usage: ${current-cpu}%"
           :orientation "vertical"
+          :halign "center"
+          :valign "center"
+          :hexpand "true"
           :space-evenly "false"
           :spacing "2"
         (button :class "cpu-bar-icon" "CPU")
@@ -48,6 +57,9 @@
     (box  :class "battery-bar"
           :tooltip time-left
           :orientation "vertical"
+          :halign "center"
+          :valign "center"
+          :hexpand "true"
           :space-evenly "false"
           :spacing "2"
         (button :class "battery-bar-icon" "BAT")
@@ -63,6 +75,9 @@
     (box  :class "memory-bar"
           :tooltip "${current-memory-detail} free"
           :orientation "vertical"
+          :halign "center"
+          :valign "center"
+          :hexpand "true"
           :space-evenly "false"
           :spacing "2"
       (button :class "memory-bar-icon" "MEM")
@@ -75,14 +90,16 @@
 
 ;; Resources Group ;;
 (defwidget resources []
-  (eventbox
+  (eventbox :vexpand "true"
+            :hexpand "true"
        :cursor "pointer"
   (box :class "resources"
        :orientation "horizontal"
-       :space-evenly "false"
-       :halign "start"
-       :vexpand "false"
-       :hexpand "false"
+       :space-evenly "true"
+       :halign "fill"
+       :valign "fill"
+       :vexpand "true"
+       :hexpand "true"
        (cpu-bar)
        (temperature-bar)
        (memory-bar)
@@ -93,13 +110,11 @@
 (defwindow resource-monitor
   :monitor '[1, 0]'
   :geometry (geometry :x "0.8%"
-                      :y "175px"
-                      :width "10%"
-                      :height "0%"
+                      :y "400px"
+                      :width "320px"
+                      :height "208px"
                       :anchor "top right")
   :stacking "bg"
   :exclusive "false"
   :focusable "false"
   (resources))
-
-

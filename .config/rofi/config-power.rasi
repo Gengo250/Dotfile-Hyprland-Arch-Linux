@@ -8,7 +8,10 @@
 
 configuration {
     modi:                       "drun,run";
-    font:                       "Font Awesome 6 Free 24";
+    font:                       "Font Awesome 7 Free Solid 24";
+    hover-select:               true;
+    me-select-entry:            "";
+    me-accept-entry:            "MousePrimary";
 }
 
 window {
@@ -63,13 +66,18 @@ listview {
 element {
     spacing: 8px;
     margin: 0;
-    padding: 30px 25px 25px 30px;
+    padding: 25px;
     border: 0px solid;
     border-radius: 8px;
     background-color: transparent;
     enabled: true;
     cursor: pointer;
 
+}
+
+element-text {
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
 }
 
 element normal.normal {
@@ -92,4 +100,3 @@ message {
     background-color: red;
     border: 0px solid;
 }
-

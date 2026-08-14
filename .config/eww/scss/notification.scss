@@ -1,19 +1,98 @@
 .notifications {
-    min-height: 0px;
-    background-color: transparent;
+  min-width: 360px;
+  min-height: 0;
+  background-color: transparent;
 }
 
-.notif {
-    background-color: mix($color1, $background, 20%);
-    margin-bottom: 10px;
-    padding: 12px;
-    border-radius: 12px;
+.notification-card {
+  min-width: 334px;
+  margin: 0 2px 9px 2px;
+  padding: 12px 13px;
+  border: 1px solid rgba($foreground, 0.14);
+  border-radius: 18px;
+  background-color: rgba(mix($background, $color1, 94%), 0.94);
+  box-shadow: none;
 }
 
-.notif image {
-    padding-right: 10px;
+.notification-card:last-child {
+  margin-bottom: 2px;
 }
 
-.notif-summary{  
-  color: $color2;
+.notification-icon-frame {
+  min-width: 48px;
+  min-height: 48px;
+  margin-right: 12px;
+  border: 1px solid rgba($foreground, 0.08);
+  border-radius: 14px;
+  background-color: rgba(mix($background, $color2, 80%), 0.86);
+}
+
+.notification-icon {
+  border-radius: 12px;
+}
+
+.notification-copy {
+  min-width: 238px;
+  margin-right: 8px;
+}
+
+.notification-source {
+  margin-bottom: 2px;
+  color: mix($foreground, $background, 68%);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.notification-summary {
+  color: $foreground;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.notification-body {
+  margin-top: 3px;
+  color: mix($foreground, $background, 82%);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.notification-close {
+  min-width: 26px;
+  min-height: 26px;
+  margin-top: -2px;
+  margin-right: -3px;
+  border: 0;
+  border-radius: 999px;
+  background-color: transparent;
+  color: mix($foreground, $background, 62%);
+  font-size: 1.15rem;
+}
+
+.notification-close:hover {
+  color: $foreground;
+  background-color: mix($background, $color1, 70%);
+}
+
+.notification-card.app-discord .notification-icon-frame {
+  border-color: rgba($color5, 0.3);
+  background-color: rgba(mix($background, $color5, 78%), 0.9);
+}
+
+.notification-card.app-chrome .notification-icon-frame {
+  border-color: rgba($color4, 0.3);
+  background-color: rgba(mix($background, $color4, 78%), 0.9);
+}
+
+.notification-card.urgency-low {
+  opacity: 0.88;
+}
+
+.notification-card.urgency-critical {
+  border-color: $color1;
+  background-color: rgba(mix($background, $color1, 86%), 0.96);
+}
+
+.notification-card.icon-sender .notification-icon-frame,
+.notification-card.icon-sender .notification-icon {
+  border-radius: 999px;
 }

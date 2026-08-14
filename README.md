@@ -1,16 +1,11 @@
 
-# 🌿 Zenities Hyprland 💧⚡
+# Zenities Hyprland 💧
+![](screenshots/hero-new.png)
+![](screenshots/tmux-ncspot-cava.png)
 
+Thank you so much for visiting my Hyprland rice. I'm relatively new to ricing, and while it's no where near perfect, I've put a lot of care into it. This rice is inspired by so many awesome people's work, though I regret I can't list everyone by name
 
-
-![](screenshots/hyperland12.png)
-![](screenshots/hyperland13.png)
-
-Thank you for checking out my Hyprland rice! 🎉  
-This is my **first** full rice, and it’s heavily inspired by the original dotfiles from [hayyaoe/zenities](https://github.com/hayyaoe/zenities). I adapted it to my workflow (Hypr + Waybar/Eww + scripts + wallpapers) so I can reuse it on my own machines and share it with friends.
-
-It’s not perfect yet, but you’re welcome to use it, tweak it, or compare it with the original project.
-
+I hope you enjoy it, and feel free to use this rice!
 
 ## Prerequisite
 You have to disable autogenerate on the `hyprland.conf`.
@@ -69,15 +64,14 @@ This installation script **only works on Arch Linux** and requires **Hyprland** 
 2. Clone this repository in your Home directory:
 
     ```bash
-    cd ~
-    git clone https://github.com/Gengo250/Dotfile-Hyprland-Arch-Linux.git
+    cd $HOME
+    git clone https://github.com/hayyaoe/zenities
     ```
 
 3. Navigate to the project directory:
 
     ```bash
-    cd ~/Dotfile-Hyprland-Arch-Linux
-    chmod +x INSTALL.sh
+    cd zenities
     ```
 
 4. Run the installation script:
@@ -88,9 +82,6 @@ This installation script **only works on Arch Linux** and requires **Hyprland** 
 
 ---
 
-
-⚠️ **If you have problems with this customized version**, you can always use the original author’s repo (it’s the source this one is based on):
-
 For more details or issues, please visit the repository’s [issues page](https://github.com/hayyaoe/zenities/issues).
 
 ---
@@ -99,28 +90,14 @@ For more details or issues, please visit the repository’s [issues page](https:
 
 ### ⚡ Launch Applications
 
-
-| Action                   | Keybind                  | Description                                   |
-|--------------------------|--------------------------|-----------------------------------------------|
-| Terminal (tiled)         | `SUPER + RETURN`         | Launch terminal with `tmux`                   |
-| Terminal (floating)      | `SUPER + SHIFT + RETURN` | Launch floating terminal                      |
-| File Manager (Yazi)      | `SUPER + M`              | Launch Yazi via custom script                 |
-| Yazi (floating)          | `SUPER + SHIFT + M`      | Launch Yazi in floating window                |
-| Browser                  | `SUPER + B`              | Launch your default browser                   |
-| App Launcher / Menu      | `SUPER + SPACE`          | Launch application menu (`$menu`)             |
-| VSCode / Neovim          | `SUPER + SHIFT + V`      | Launch code editor (VSCode ou Neovim)         |
-| Spotify / ncspot         | `SUPER + S`              | Launch Spotify (ou ncspot, conforme config)   |
-| File Manager (Nautilus)  | `SUPER + E`              | Launch Nautilus / file manager gráfico        |
-
----
-
-
-### 📸 Screenshot
-
-| Action           | Keybind             | Description            |
-|------------------|---------------------|------------------------|
-| Screenshot       | `SUPER + SHIFT + S` | Take a screenshot      |
-
+| Action                 | Keybind                    | Description                          |
+|------------------------|----------------------------|--------------------------------------|
+| Terminal (tiled)       | `SUPER + RETURN`           | Launch terminal with `tmux`          |
+| Terminal (floating)    | `SUPER + SHIFT + RETURN`   | Launch floating terminal             |
+| File Manager (Yazi)    | `SUPER + M`                | Launch Yazi via custom script        |
+| Yazi (floating)        | `SUPER + SHIFT + M`        | Launch Yazi in floating window       |
+| Browser                | `SUPER + B`                | Launch your default browser          |
+| App Launcher / Menu    | `SUPER + SPACE`            | Launch application menu (`$menu`)    |
 
 ---
 
@@ -220,14 +197,15 @@ This rice utilized pywal to create custom colorscemes depending on the wallpaper
 ## Screenshots
 
 ![](screenshots/hero-new.png)
-![](screenshots/hyperland11.png)
 ![](screenshots/tmux-ncspot-cava.png)
+![](screenshots/wallpaper-switcher.png)
 ![](screenshots/nvim.png)
 
 ## Credits
-- **[hayyaoe](https://github.com/hayyaoe) ← original Zenities dotfiles**
 - **[Rxyhn](https://github.com/rxyhn/tokyo)**
 - **[saimoomedits](https://github.com/saimoomedits/eww-widgets/tree/main)**
 - **[Vimjoyer](https://www.youtube.com/@vimjoyer)**
 
+## Star History
 
+[![Star History Chart](https://api.star-history.com/svg?repos=hayyaoe/zenities&type=Date)](https://www.star-history.com/#hayyaoe/zenities&Date)
