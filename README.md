@@ -49,8 +49,8 @@ selector, and a terminal-focused workflow.
 ├── scripts/                  # Launchers, wallpaper tools and desktop helpers
 ├── wallpapers/               # Wallpaper collection and previews
 ├── screenshots/              # README images
-├── INSTALL.sh                # Legacy automated installer
-└── UNINSTALL.sh              # Legacy removal helper
+├── INSTALL.sh                # Automated installer for a fresh Arch setup
+└── UNINSTALL.sh              # Removal and backup-restore helper
 ```
 
 ## Requirements
@@ -68,27 +68,47 @@ system. Package names can change between Arch repositories and the AUR.
 
 ## Installation
 
-### Recommended: review and link selectively
+### Automated installer
 
-Clone the repository, inspect the files, then use GNU Stow to link only the
-parts you want:
+The supported installation path is `INSTALL.sh`. It installs the required Arch
+and AUR packages, backs up existing configuration, applies the dotfiles with
+GNU Stow, builds Eww with Wayland support, enables NetworkManager and Bluetooth,
+sets Zsh as the login shell, then reboots the machine.
+
+The installer expects this repository to be located at `~/zenities` because its
+paths are intentionally explicit. For a new setup, run:
 
 ```bash
+sudo pacman -S --needed git
 git clone https://github.com/Gengo250/Dotfile-Hyprland-Arch-Linux.git ~/zenities
+cd ~/zenities
+chmod +x INSTALL.sh
+./INSTALL.sh
+```
+
+The script asks for administrator privileges as needed. It moves existing
+directories from `~/.config` to matching `.bak` directories, backs up the Pywal
+cache when present, installs additional tools through `yay`, and changes system
+services. Run it on a fresh Arch installation or after making your own backup.
+
+After the automatic reboot, log in with Zsh and start Hyprland. The dotfiles are
+already linked by Stow; no extra linking step is needed.
+
+### Manual installation (alternative)
+
+If you want to inspect and apply the files yourself instead of using the
+installer, clone the repository into `~/zenities`, install the dependencies you
+need, and run:
+
+```bash
 cd ~/zenities
 stow --simulate .
 stow .
 ```
 
-`stow --simulate .` shows the links that would be created. Back up any existing
-configuration before the real `stow .` command. The configuration expects the
-repository at `~/zenities`; if you choose another directory, update the
-hard-coded paths in the scripts and systemd user units first.
-
-The included `INSTALL.sh` is retained as an automated, opinionated installer.
-It installs packages, moves existing configuration to `.bak` paths, changes the
-login shell and requests a reboot. Review and adapt it before running it; it is
-not the recommended path for an existing desktop.
+`stow --simulate .` shows the links that would be created. If you choose a
+directory other than `~/zenities`, update the explicit paths in the scripts and
+systemd user units before enabling the setup.
 
 After linking, restart the relevant processes or reload Hyprland:
 
