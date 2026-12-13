@@ -1,0 +1,19 @@
+[Unit]
+Description=Live wallpaper supervisionado por mpvpaper
+Documentation=file:///home/gengo/live_wallpaper/README.md
+After=graphical-session.target
+PartOf=graphical-session.target
+StartLimitIntervalSec=30
+StartLimitBurst=3
+OnFailure=wallpaper-fallback.service
+
+[Service]
+Type=simple
+ExecStart=/home/gengo/live_wallpaper/wallpaperctl.py _renderer
+Restart=on-failure
+RestartSec=2s
+KillMode=control-group
+TimeoutStopSec=5s
+
+[Install]
+WantedBy=graphical-session.target

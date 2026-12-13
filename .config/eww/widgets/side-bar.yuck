@@ -187,9 +187,11 @@
                :flipped true
                :value current-volume
                :orientation "vertical"
-               :max 101
+               :max 130
                :min 0
-               :onchange "pactl set-sink-volume $(pactl get-default-sink) {}%"))
+               :round-digits 0
+               :timeout "1s"
+               :onchange "~/.config/eww/scripts/set-volume.sh '{}'"))
       (button :class "volume-icon-vert" volume-icon))))
 
 ;; Idle Toggle ;;

@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+electron_dir="$HOME/.local/opt/electron39-39.8.9/usr/lib/electron39"
+electron_bin="$electron_dir/electron"
+obsidian_asar="/usr/lib/obsidian/app.asar"
+appimage="${OBSIDIAN_APPIMAGE:-$HOME/Applications/Obsidian.AppImage}"
+flags_file="${XDG_CONFIG_HOME:-$HOME/.config}/obsidian/user-flags.conf"
+
+obsidian_user_flags=""
+if [[ -f "$flags_file" ]]; then
+  obsidian_user_flags="$(grep -v '^[[:space:]]*#' "$flags_file" || true)"
+fi
+
+# Prefer the official AppImage. The Arch package currently depends on electron39
+# 39.8.10-1, which breaks Obsidian's internal PDF viewer on this system.
+# shellcheck disable=SC2086
+if [[ -x "$appimage" ]]; then
+  exec "$appimage" --no-sandbox $obsidian_user_flags "$@"
+fi
+
+if [[ ! -x "$electron_bin" ]]; then
+  printf 'Obsidian AppImage nao encontrado: %s\n' "$appimage" >&2
+  printf 'Electron corrigido nao encontrado: %s\n' "$electron_bin" >&2
+  exit 127
+fi
+
+if [[ ! -f "$obsidian_asar" ]]; then
+  printf 'Pacote do Obsidian nao encontrado: %s\n' "$obsidian_asar" >&2
+  exit 127
+fi
+
+# Fallback: preserve the Arch launcher behavior, but use electron39 39.8.9-1.
+# shellcheck disable=SC2086
+exec "$electron_bin" "$obsidian_asar" $obsidian_user_flags "$@"

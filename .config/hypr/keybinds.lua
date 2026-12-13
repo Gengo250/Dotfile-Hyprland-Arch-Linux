@@ -34,13 +34,14 @@ hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("sh ~/scripts/power_management.sh"))
 -- hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("sh ~/scripts/launch.sh"))
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("sh ~/scripts/hyprpaper_reload.sh"))
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("firefox"))
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("zen-browser"))
 hl.bind(mainMod .. " + ALT + F", hl.dsp.window.fullscreen({ action = "toggle" }))
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("sh ~/scripts/select_wallpaper.sh"))
+hl.bind(mainMod .. " + J", hl.dsp.exec_cmd("/home/gengo/scripts/select_live_wallpaper.sh"))
 hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("sh ~/scripts/launch_widgets.sh"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("nautilus --new-window"))
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("code"))
-hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("kitty -e zsh -lc 'cd /home/gengo && /home/gengo/.npm-global/bin/codex'"))
+hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("kitty -e zsh -lc 'cd /home/gengo && exec codex'"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("kitty -e nvim"))
 hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd("arduino-ide"))
 hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("spotify"))
@@ -138,3 +139,38 @@ hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+-- Botoes laterais contextuais: buffers no Neovim e abas nos demais apps.
+local function mouse_tab_or_buffer(previous)
+    return function()
+        local window = hl.get_active_window()
+        if window == nil then
+            return { ok = false }
+        end
+
+        local class = (window.class or ""):lower()
+        local title = (window.title or ""):lower()
+        local is_neovim = class == "kitty" and (title == "nvim" or title:match("^nvim%s") ~= nil)
+
+        if is_neovim then
+            return hl.dispatch(hl.dsp.send_shortcut({
+                mods = "SHIFT",
+                key = previous and "H" or "L",
+                window = window,
+            }))
+        end
+
+        return hl.dispatch(hl.dsp.send_shortcut({
+            mods = previous and "CTRL SHIFT" or "CTRL",
+            key = "TAB",
+            window = window,
+        }))
+    end
+end
+
+hl.bind("mouse:275", mouse_tab_or_buffer(true), {
+    description = "Buffer ou aba anterior",
+})
+hl.bind("mouse:276", mouse_tab_or_buffer(false), {
+    description = "Proximo buffer ou aba",
+})

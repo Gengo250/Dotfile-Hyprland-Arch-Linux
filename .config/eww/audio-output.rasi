@@ -1,0 +1,28 @@
+@import "~/.cache/wal/colors-rofi-dark.rasi"
+
+* {
+    font: "Iosevka 14";
+    background-color: @background;
+    text-color: @foreground;
+}
+window {
+    width: 520px;
+    location: center;
+    anchor: center;
+    border: 2px;
+    border-color: @selected-normal-background;
+    border-radius: 14px;
+    padding: 18px;
+}
+mainbox { spacing: 14px; children: [ inputbar, message, listview ]; }
+inputbar { children: [ prompt ]; padding: 4px; }
+prompt { font: "Iosevka Bold 16"; }
+message { padding: 4px; }
+textbox { background-color: transparent; }
+listview { lines: 5; fixed-height: false; scrollbar: false; spacing: 6px; }
+element { padding: 12px; border-radius: 8px; children: [ element-text ]; }
+element-text { background-color: transparent; text-color: inherit; }
+element selected.normal {
+    background-color: @selected-normal-background;
+    text-color: @selected-normal-foreground;
+}

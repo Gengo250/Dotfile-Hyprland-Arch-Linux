@@ -1,6 +1,6 @@
-static const char* selbgcolor   = "#101315";
-static const char* selfgcolor   = "#c4c8c7";
-static const char* normbgcolor  = "#2C668D";
-static const char* normfgcolor  = "#c4c8c7";
-static const char* urgbgcolor   = "#A29368";
-static const char* urgfgcolor   = "#c4c8c7";
+static const char* selbgcolor   = "#0c0e0a";
+static const char* selfgcolor   = "#e4aa9f";
+static const char* normbgcolor  = "#DD1920";
+static const char* normfgcolor  = "#e4aa9f";
+static const char* urgbgcolor   = "#E2181C";
+static const char* urgfgcolor   = "#e4aa9f";

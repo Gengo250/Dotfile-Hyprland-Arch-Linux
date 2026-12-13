@@ -1,18 +1,28 @@
-sink=$(pactl get-default-sink)
+#!/usr/bin/env bash
+# Icone de volume da barra, derivado do estado real do sink.
+set -uo pipefail
 
-muted=$(pactl get-sink-mute "$sink" | awk '{print $2}')
+ICON_MUTED=$''
+ICON_HIGH=$''
+ICON_LOW=$''
 
-volume=$(pactl get-sink-volume "$sink" | awk '/Volume: front-left/ { gsub(/%/, "", $5); print $5; exit }')
-
-if [[ "$muted" == "yes" ]]; then
-  echo ""
-else
-  if (( volume > 50 )); then
-    echo ""
-  elif (( volume > 0 )); then
-    echo ""
-  else
-    echo ""
-  fi
+sink="$(pactl get-default-sink 2>/dev/null)"
+if [[ -z "$sink" ]]; then
+  printf '%s\n' "$ICON_MUTED"
+  exit 0
 fi
 
+muted="$(pactl get-sink-mute "$sink" 2>/dev/null | awk '{print $2}')"
+volume="$(pactl get-sink-volume "$sink" 2>/dev/null \
+  | awk 'match($0, /[0-9]+%/) { print substr($0, RSTART, RLENGTH - 1); exit }')"
+[[ "$volume" =~ ^[0-9]+$ ]] || volume=0
+
+if [[ "$muted" == "yes" ]]; then
+  printf '%s\n' "$ICON_MUTED"
+elif (( volume > 50 )); then
+  printf '%s\n' "$ICON_HIGH"
+elif (( volume > 0 )); then
+  printf '%s\n' "$ICON_LOW"
+else
+  printf '%s\n' "$ICON_MUTED"
+fi

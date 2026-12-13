@@ -27,8 +27,33 @@ if [[ -z "$WALLPAPER" ]]; then
     exit 1
 fi
 
+# O Pywal 3.3.0 identifica o cache pelo caminho da imagem, nao pelo conteudo.
+# Se uma imagem for substituida ou renumerada para um caminho ja conhecido, o
+# esquema antigo seria reutilizado indefinidamente. Mantemos um fingerprint
+# fora do repo e invalidamos somente o cache da imagem cujo conteudo mudou.
+WAL_CACHE_DIR="${PYWAL_CACHE_DIR:-$HOME/.cache/wal}"
+FINGERPRINT_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/pywal-source-fingerprints"
+mkdir -p "$FINGERPRINT_DIR"
+
+WALLPAPER_FINGERPRINT="$(sha256sum -- "$WALLPAPER" | awk '{print $1}')"
+WALLPAPER_KEY="$(printf '%s' "$WALLPAPER" | sha256sum | awk '{print $1}')"
+FINGERPRINT_FILE="$FINGERPRINT_DIR/$WALLPAPER_KEY.sha256"
+CACHED_FINGERPRINT=""
+if [[ -r "$FINGERPRINT_FILE" ]]; then
+    read -r CACHED_FINGERPRINT < "$FINGERPRINT_FILE" || true
+fi
+
+if [[ "$CACHED_FINGERPRINT" != "$WALLPAPER_FINGERPRINT" ]]; then
+    SCHEME_FILE="$(python3 -c 'import os, sys; from pywal.colors import cache_fname; print(os.path.join(*cache_fname(sys.argv[1], None, False, sys.argv[2], None)))' "$WALLPAPER" "$WAL_CACHE_DIR")"
+    rm -f -- "$SCHEME_FILE"
+fi
+
 # Pywal atualiza as cores e gera o tema Rofi com o wallpaper selecionado.
 wal -i "$WALLPAPER" || { echo "Error: pywal failed" >&2; exit 1; }
+
+FINGERPRINT_TEMP="$FINGERPRINT_FILE.tmp.$$"
+printf '%s\n' "$WALLPAPER_FINGERPRINT" > "$FINGERPRINT_TEMP"
+mv -f -- "$FINGERPRINT_TEMP" "$FINGERPRINT_FILE"
 
 # Reload CAVA colors when Cava is running. Its absence must not abort the
 # wallpaper pipeline before Eww and Hyprpaper are refreshed.

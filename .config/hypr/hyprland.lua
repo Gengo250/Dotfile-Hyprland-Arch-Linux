@@ -45,7 +45,7 @@ hl.monitor({
 
 hl.on("hyprland.start", function()
 	hl.exec_cmd("hyprpaper")
-	hl.exec_cmd("eww open-many bar notifications")
+	hl.exec_cmd("~/.config/eww/scripts/open-bars.sh --watch")
 	hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
 	-- hl.exec_cmd("hypridle")
 end)
@@ -151,6 +151,21 @@ hl.device({
 	name = "epic-mouse-v1",
 	sensitivity = -0.5,
 })
+
+-- AULA F75 Pro ANSI pelo receptor 2.4 GHz (3554:fa09).
+-- US Internacional: simbolos nas posicoes impressas, acentos e Alt direito + , para ç.
+-- O teclado interno continua usando br/abnt2 definido no bloco input.
+for _, keyboard in ipairs({
+	"compx-2.4g-wireless-receiver",
+	"compx-2.4g-wireless-receiver-keyboard",
+}) do
+	hl.device({
+		name = keyboard,
+		kb_layout = "us",
+		kb_variant = "intl",
+		kb_model = "pc104",
+	})
+end
 
 -- O bloco gestures do arquivo anterior estava vazio e, por isso, nao gera
 -- nenhuma chamada hl.gesture ativa nesta migracao.

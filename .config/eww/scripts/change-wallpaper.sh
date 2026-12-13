@@ -47,6 +47,21 @@ if [[ -n "${LOCK_CONF:-}" && -f "$LOCK_CONF" ]]; then
   sed -i -E "0,/^[[:space:]]*path[[:space:]]*=/{s|^[[:space:]]*path[[:space:]]*=.*|    path = $WP|}" "$LOCK_CONF" || true
 fi
 
+# Atualiza primeiro o frame visivel. Integracoes de cores e SDDM continuam no
+# mesmo pipeline, mas nao precisam manter a transicao fullscreen aberta.
+pkill -x mpvpaper 2>/dev/null || true
+runtime_updated=1
+for m in "${MONS[@]}"; do
+  if ! timeout 1s hyprctl hyprpaper wallpaper "$m,$WP,cover" >/dev/null 2>&1; then
+    runtime_updated=0
+    break
+  fi
+done
+
+if (( runtime_updated == 0 )); then
+  "$HOME/scripts/hyprpaper_reload.sh"
+fi
+
 # Mantem o proximo login do Pixie SDDM com o mesmo wallpaper.
 "$HOME/scripts/sync-sddm-wallpaper.sh" "$WP"
 
@@ -54,8 +69,3 @@ fi
 if [[ -x "$HOME/zenities/.config/eww/scripts/update-color.sh" ]]; then
   "$HOME/zenities/.config/eww/scripts/update-color.sh" "$SEL"
 fi
-
-pkill -x mpvpaper 2>/dev/null || true
-
-# recarrega hyprpaper sem travar o eww
-"$HOME/scripts/hyprpaper_reload.sh"

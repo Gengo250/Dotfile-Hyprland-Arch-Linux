@@ -7,20 +7,29 @@ Window {
     id: root
 
     visible: false
-    color: "#080a0c"
+    color: "transparent"
     flags: Qt.FramelessWindowHint | Qt.Window
     title: "Wallpaper Selector Animated"
     screen: findTargetScreen()
 
     property bool finalized: false
     property bool wide: Session.screenWidth > 2200
+    property bool compactSpacing: Session.compactSpacing
     property int cardWidth: wide ? 410 : 290
     property int cardHeight: wide ? 820 : 580
     property int selectedLift: wide ? 34 : 26
-    property int transitionDuration: 240
+    property int transitionDuration: 210
     property int initialTargetIndex: 0
     property bool transitionsEnabled: false
     property int demoSteps: 0
+    property int queuedWheelStep: 0
+    property bool selectionExpanded: false
+    property bool applicationFinished: false
+    property bool applicationFailed: false
+    property bool sceneRevealArmed: false
+    property bool transitionStartPending: false
+    property string transitionPortraitUrl: ""
+    property string transitionWallpaperUrl: ""
 
     function findTargetScreen() {
         for (let index = 0; index < Application.screens.length; index += 1) {
@@ -40,9 +49,53 @@ Window {
     function acceptSelection() {
         if (finalized || carousel.count === 0)
             return
+
+        const selectedWallpaper = wallpaperModel.get(carousel.currentIndex)
         finalized = true
-        writeResult("selected", wallpaperModel.get(carousel.currentIndex).wallpaperId)
-        exitFade.start()
+        queuedWheelStep = 0
+        wheelStepTimer.stop()
+        selectionExpanded = false
+        applicationFinished = false
+        applicationFailed = false
+        transitionPortraitUrl = selectedWallpaper.portraitUrl
+        transitionWallpaperUrl = selectedWallpaper.wallpaperUrl
+
+        transitionStartPending = true
+
+        writeResult("selected", selectedWallpaper.wallpaperId)
+        applyPollTimer.start()
+        applyTimeoutTimer.start()
+        startSelectionTransitionIfReady()
+    }
+
+    function startSelectionTransitionIfReady() {
+        if (!transitionStartPending || transitionFullImage.status === Image.Loading || transitionFullImage.status === Image.Null)
+            return
+
+        transitionStartPending = false
+        transitionCard.width = root.cardWidth
+        transitionCard.height = root.cardHeight
+        transitionCard.radius = root.wide ? 19 : 17
+        transitionCard.verticalOffset = -root.selectedLift - 29
+        transitionLayer.visible = true
+        selectionExpand.start()
+    }
+
+    function revealSceneIfReady() {
+        if (!sceneRevealArmed || scene.opacity > 0 || sceneBackground.status === Image.Loading || sceneBackground.status === Image.Null)
+            return
+
+        scene.opacity = 1
+        entranceTimer.start()
+    }
+
+    function preloadCurrentWallpaper() {
+        if (finalized || carousel.count === 0)
+            return
+
+        const candidate = wallpaperModel.get(carousel.currentIndex)
+        transitionPortraitUrl = candidate.portraitUrl
+        transitionWallpaperUrl = candidate.wallpaperUrl
     }
 
     function cancelSelection() {
@@ -53,9 +106,43 @@ Window {
         exitFade.start()
     }
 
+    function moveCarousel(step) {
+        if (finalized || carousel.count < 2 || step === 0)
+            return
+        if (step < 0)
+            carousel.decrementCurrentIndex()
+        else
+            carousel.incrementCurrentIndex()
+    }
+
+    function queueWheelStep(step) {
+        if (step === 0)
+            return
+        if (wheelStepTimer.running) {
+            queuedWheelStep = step
+            return
+        }
+        moveCarousel(step)
+        wheelStepTimer.restart()
+    }
+
+    function finishSelectionIfReady() {
+        const imageUsable = transitionFullImage.status === Image.Ready || transitionFullImage.status === Image.Error
+        if (!selectionExpanded || !applicationFinished || (!applicationFailed && !imageUsable) || selectionExit.running)
+            return
+        applyPollTimer.stop()
+        applyTimeoutTimer.stop()
+        selectionExit.start()
+    }
+
     Settings {
         id: resultStore
         location: Session.resultUrl
+    }
+
+    Settings {
+        id: applyStore
+        location: Session.applyUrl
     }
 
     ListModel {
@@ -72,6 +159,62 @@ Window {
         onFinished: Qt.quit()
     }
 
+    ParallelAnimation {
+        id: selectionExpand
+
+        NumberAnimation {
+            target: transitionCard
+            property: "width"
+            to: root.width
+            duration: 320
+            easing.type: Easing.OutCubic
+        }
+
+        NumberAnimation {
+            target: transitionCard
+            property: "height"
+            to: root.height
+            duration: 320
+            easing.type: Easing.OutCubic
+        }
+
+        NumberAnimation {
+            target: transitionCard
+            property: "radius"
+            to: 0
+            duration: 260
+            easing.type: Easing.OutCubic
+        }
+
+        NumberAnimation {
+            target: transitionCard
+            property: "verticalOffset"
+            to: 0
+            duration: 320
+            easing.type: Easing.OutCubic
+        }
+
+        NumberAnimation {
+            target: carousel
+            property: "opacity"
+            to: 0
+            duration: 140
+            easing.type: Easing.OutCubic
+        }
+
+        onFinished: {
+            root.selectionExpanded = true
+            root.finishSelectionIfReady()
+        }
+    }
+
+    SequentialAnimation {
+        id: selectionExit
+
+        PauseAnimation { duration: 34 }
+        ScriptAction { script: Qt.quit() }
+    }
+
     Timer {
         id: demoTimer
         interval: 780
@@ -80,7 +223,10 @@ Window {
         onTriggered: {
             carousel.incrementCurrentIndex()
             root.demoSteps += 1
-            if (root.demoSteps >= 5) {
+            if (Session.demoTransition && root.demoSteps >= 2) {
+                stop()
+                root.acceptSelection()
+            } else if (!Session.demoTransition && root.demoSteps >= 5) {
                 stop()
                 demoStopTimer.start()
             }
@@ -94,17 +240,69 @@ Window {
     }
 
     Timer {
-        id: revealTimer
-        interval: 160
+        id: wheelStepTimer
+        interval: 90
+        repeat: false
         onTriggered: {
-            scene.opacity = 1
-            entranceTimer.start()
+            if (root.queuedWheelStep === 0)
+                return
+            const step = root.queuedWheelStep
+            root.queuedWheelStep = 0
+            root.moveCarousel(step)
+            restart()
+        }
+    }
+
+    Timer {
+        id: applyPollTimer
+        interval: 40
+        repeat: true
+        running: false
+        onTriggered: {
+            applyStore.sync()
+            const applyStatus = String(applyStore.value("status", "idle"))
+            if (applyStatus !== "visible" && applyStatus !== "applied" && applyStatus !== "failed")
+                return
+
+            root.applicationFailed = applyStatus === "failed"
+            root.applicationFinished = true
+            stop()
+            root.finishSelectionIfReady()
+        }
+    }
+
+    Timer {
+        id: preloadTimer
+        interval: 70
+        repeat: false
+        onTriggered: root.preloadCurrentWallpaper()
+    }
+
+    Timer {
+        id: applyTimeoutTimer
+        interval: Session.applyTimeoutMs
+        repeat: false
+        running: false
+        onTriggered: {
+            root.applicationFailed = true
+            root.applicationFinished = true
+            applyPollTimer.stop()
+            root.finishSelectionIfReady()
+        }
+    }
+
+    Timer {
+        id: revealTimer
+        interval: 24
+        onTriggered: {
+            root.sceneRevealArmed = true
+            root.revealSceneIfReady()
         }
     }
 
     Timer {
         id: entranceTimer
-        interval: 60
+        interval: 30
         onTriggered: {
             root.transitionsEnabled = true
             carousel.currentIndex = root.initialTargetIndex
@@ -130,11 +328,14 @@ Window {
         }
 
         Image {
+            id: sceneBackground
             anchors.fill: parent
             source: Session.backgroundUrl
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             cache: true
+
+            onStatusChanged: root.revealSceneIfReady()
         }
 
         Rectangle {
@@ -150,35 +351,68 @@ Window {
         PathView {
             id: carousel
             anchors.centerIn: parent
-            width: parent.width
+            width: root.compactSpacing
+                ? Math.min(parent.width, root.cardWidth * (Math.min(count, 7) * 0.6 + 0.5))
+                : parent.width
             height: Math.min(parent.height - (root.wide ? 120 : 90), root.cardHeight + (root.wide ? 220 : 170))
             z: 2
 
             model: wallpaperModel
             pathItemCount: Session.visibleCount
-            cacheItemCount: 2
+            cacheItemCount: 4
             currentIndex: 0
             preferredHighlightBegin: 0.5
             preferredHighlightEnd: 0.5
             highlightRangeMode: PathView.StrictlyEnforceRange
             highlightMoveDuration: root.transitionsEnabled ? root.transitionDuration : 0
+            movementDirection: PathView.Shortest
             snapMode: PathView.SnapOneItem
             interactive: true
             focus: true
 
-            path: Path {
-                startX: carousel.width * (root.wide ? 0.10 : 0.14)
-                startY: carousel.height / 2 + (root.wide ? 24 : 18)
+            onCurrentIndexChanged: preloadTimer.restart()
 
-                PathAttribute { name: "cardScale"; value: 0.80 }
-                PathAttribute { name: "cardOpacity"; value: 0.64 }
+            path: Path {
+                startX: carousel.width * -0.015
+                startY: carousel.height / 2 + (root.wide ? 76 : 62)
+
+                PathAttribute { name: "cardScale"; value: 0.42 }
+                PathAttribute { name: "cardOpacity"; value: 0.09 }
 
                 PathLine {
-                    x: carousel.width * (root.wide ? 0.365 : 0.32)
-                    y: carousel.height / 2 + (root.wide ? 18 : 14)
+                    x: carousel.width * 0.055
+                    y: carousel.height / 2 + (root.wide ? 68 : 56)
+                }
+                PathAttribute { name: "cardScale"; value: 0.48 }
+                PathAttribute { name: "cardOpacity"; value: 0.14 }
+
+                PathLine {
+                    x: carousel.width * 0.13
+                    y: carousel.height / 2 + (root.wide ? 59 : 49)
+                }
+                PathAttribute { name: "cardScale"; value: 0.55 }
+                PathAttribute { name: "cardOpacity"; value: 0.22 }
+
+                PathLine {
+                    x: carousel.width * 0.215
+                    y: carousel.height / 2 + (root.wide ? 49 : 41)
+                }
+                PathAttribute { name: "cardScale"; value: 0.64 }
+                PathAttribute { name: "cardOpacity"; value: 0.34 }
+
+                PathLine {
+                    x: carousel.width * 0.31
+                    y: carousel.height / 2 + (root.wide ? 38 : 32)
+                }
+                PathAttribute { name: "cardScale"; value: 0.73 }
+                PathAttribute { name: "cardOpacity"; value: 0.49 }
+
+                PathLine {
+                    x: carousel.width * 0.415
+                    y: carousel.height / 2 + (root.wide ? 24 : 20)
                 }
                 PathAttribute { name: "cardScale"; value: 0.84 }
-                PathAttribute { name: "cardOpacity"; value: 0.86 }
+                PathAttribute { name: "cardOpacity"; value: 0.70 }
 
                 PathLine {
                     x: carousel.width * 0.50
@@ -188,18 +422,46 @@ Window {
                 PathAttribute { name: "cardOpacity"; value: 1.0 }
 
                 PathLine {
-                    x: carousel.width * (root.wide ? 0.635 : 0.68)
-                    y: carousel.height / 2 + (root.wide ? 18 : 14)
+                    x: carousel.width * 0.585
+                    y: carousel.height / 2 + (root.wide ? 24 : 20)
                 }
                 PathAttribute { name: "cardScale"; value: 0.84 }
-                PathAttribute { name: "cardOpacity"; value: 0.86 }
+                PathAttribute { name: "cardOpacity"; value: 0.70 }
 
                 PathLine {
-                    x: carousel.width * (root.wide ? 0.90 : 0.86)
-                    y: carousel.height / 2 + (root.wide ? 24 : 18)
+                    x: carousel.width * 0.69
+                    y: carousel.height / 2 + (root.wide ? 38 : 32)
                 }
-                PathAttribute { name: "cardScale"; value: 0.80 }
-                PathAttribute { name: "cardOpacity"; value: 0.64 }
+                PathAttribute { name: "cardScale"; value: 0.73 }
+                PathAttribute { name: "cardOpacity"; value: 0.49 }
+
+                PathLine {
+                    x: carousel.width * 0.785
+                    y: carousel.height / 2 + (root.wide ? 49 : 41)
+                }
+                PathAttribute { name: "cardScale"; value: 0.64 }
+                PathAttribute { name: "cardOpacity"; value: 0.34 }
+
+                PathLine {
+                    x: carousel.width * 0.87
+                    y: carousel.height / 2 + (root.wide ? 59 : 49)
+                }
+                PathAttribute { name: "cardScale"; value: 0.55 }
+                PathAttribute { name: "cardOpacity"; value: 0.22 }
+
+                PathLine {
+                    x: carousel.width * 0.945
+                    y: carousel.height / 2 + (root.wide ? 68 : 56)
+                }
+                PathAttribute { name: "cardScale"; value: 0.48 }
+                PathAttribute { name: "cardOpacity"; value: 0.14 }
+
+                PathLine {
+                    x: carousel.width * 1.015
+                    y: carousel.height / 2 + (root.wide ? 76 : 62)
+                }
+                PathAttribute { name: "cardScale"; value: 0.42 }
+                PathAttribute { name: "cardOpacity"; value: 0.09 }
             }
 
             delegate: Item {
@@ -225,17 +487,6 @@ Window {
                             easing.type: Easing.OutCubic
                         }
                     }
-                }
-
-                Behavior on scale {
-                    NumberAnimation {
-                        duration: root.transitionDuration
-                        easing.type: Easing.OutCubic
-                    }
-                }
-
-                Behavior on opacity {
-                    NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
                 }
 
                 Rectangle {
@@ -303,10 +554,10 @@ Window {
 
             Keys.onPressed: function(event) {
                 if (event.key === Qt.Key_Left || event.key === Qt.Key_Up) {
-                    decrementCurrentIndex()
+                    root.moveCarousel(-1)
                     event.accepted = true
                 } else if (event.key === Qt.Key_Right || event.key === Qt.Key_Down) {
-                    incrementCurrentIndex()
+                    root.moveCarousel(1)
                     event.accepted = true
                 } else if (event.key === Qt.Key_Home) {
                     currentIndex = 0
@@ -326,11 +577,80 @@ Window {
             WheelHandler {
                 acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                 onWheel: function(event) {
-                    if (event.angleDelta.y > 0 || event.angleDelta.x < 0)
-                        carousel.decrementCurrentIndex()
-                    else if (event.angleDelta.y < 0 || event.angleDelta.x > 0)
-                        carousel.incrementCurrentIndex()
+                    const horizontalDelta = event.angleDelta.x !== 0 ? event.angleDelta.x : event.pixelDelta.x
+                    const verticalDelta = event.angleDelta.y !== 0 ? event.angleDelta.y : event.pixelDelta.y
+                    if (verticalDelta > 0 || horizontalDelta < 0)
+                        root.queueWheelStep(-1)
+                    else if (verticalDelta < 0 || horizontalDelta > 0)
+                        root.queueWheelStep(1)
                     event.accepted = true
+                }
+            }
+        }
+
+        Item {
+            id: transitionLayer
+            anchors.fill: parent
+            visible: false
+            z: 100
+
+            MouseArea {
+                anchors.fill: parent
+            }
+
+            Rectangle {
+                id: transitionCard
+
+                property real verticalOffset: 0
+
+                x: (parent.width - width) / 2
+                y: (parent.height - height) / 2 + verticalOffset
+                color: "#111318"
+                clip: true
+                antialiasing: true
+
+                Image {
+                    anchors.fill: parent
+                    source: root.transitionPortraitUrl
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: false
+                    cache: true
+                    smooth: true
+                }
+
+                Image {
+                    id: transitionFullImage
+                    anchors.fill: parent
+                    source: root.transitionWallpaperUrl
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    cache: true
+                    retainWhileLoading: true
+                    smooth: true
+                    sourceSize.width: Session.screenWidth
+                    sourceSize.height: Session.screenHeight
+                    opacity: status === Image.Ready ? 1 : 0
+
+                    onStatusChanged: {
+                        root.startSelectionTransitionIfReady()
+                        root.finishSelectionIfReady()
+                    }
+
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 90
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: root.applicationFailed ? "#18000000" : "#00000000"
+
+                    Behavior on color {
+                        ColorAnimation { duration: 160 }
+                    }
                 }
             }
         }
@@ -349,6 +669,9 @@ Window {
             wallpaperModel.append(Session.items[index])
 
         root.initialTargetIndex = Math.max(0, Math.min(Session.currentIndex, wallpaperModel.count - 1))
+        const initialWallpaper = wallpaperModel.get(root.initialTargetIndex)
+        root.transitionPortraitUrl = initialWallpaper.portraitUrl
+        root.transitionWallpaperUrl = initialWallpaper.wallpaperUrl
         carousel.currentIndex = (root.initialTargetIndex - 1 + wallpaperModel.count) % wallpaperModel.count
         visibility = Window.FullScreen
         Qt.callLater(function() {

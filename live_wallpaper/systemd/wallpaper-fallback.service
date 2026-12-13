@@ -1,0 +1,7 @@
+[Unit]
+Description=Fallback do live wallpaper para Hyprpaper
+Documentation=file:///home/gengo/live_wallpaper/README.md
+
+[Service]
+Type=oneshot
+ExecStart=/home/gengo/live_wallpaper/wallpaperctl.py _fallback

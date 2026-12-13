@@ -1,15 +1,16 @@
 .controls {
   background-color: $background;
-  padding: 12px;
+  padding: 10px;
   border-radius: 12px;
 }
 
 .screenshot-control,
 .wifi-control,
 .bluetooth-control,
+.audio-output-control,
 .idle-control {
   background-color: mix($background, $color1, 90%);
-  padding: 10px;
+  padding: 8px;
   border-radius: 8px;
   transition: background-color 0.3s ease, transform 0.2s ease;
   font-size: 20px;
@@ -30,6 +31,7 @@
 .screenshot-control:hover,
 .wifi-control:hover,
 .bluetooth-control:hover,
+.audio-output-control:hover,
 .idle-control:hover {
   background-color: mix($background, $color1, 80%);
 }
@@ -49,12 +51,22 @@
   margin: 0;
 }
 
+// Five controls fit inside the existing 288px panel.
+.toprow-controls {
+  .screenshot-icon-control,
+  .wifi-icon-control,
+  .idle-icon-control,
+  .audio-output-icon-control {
+    margin: 0;
+  }
+}
+
 .brightness-control-bar trough,
 .volume-control-bar trough {
   background-color: mix($background, $foreground, 80%);
   border-radius: 5px;
   min-height: 8px;
-  min-width: 170px;
+  min-width: 148px;
   margin: 6px 0;
 }
 
@@ -64,4 +76,3 @@
   background-color: mix($color5, $foreground, 90%);
   border-radius: 5px;
 }
-

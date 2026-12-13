@@ -1,4 +1,4 @@
-(deflisten notifs :initial "[]" `python ~/.config/eww/scripts/notification_handler.py`)
+(deflisten notification_state :initial '{"active":[],"history":[]}' `python ~/.config/eww/scripts/notification_handler.py`)
 
 (defwidget notification-card [notif]
   (box :class "notification-card ${notif.app_class} urgency-${notif.urgency} icon-${notif.icon_kind}"
@@ -48,5 +48,75 @@
   (box :class "notifications"
        :orientation "vertical"
        :space-evenly false
-    (for notif in notifs
+    (for notif in {notification_state.active}
       (notification-card :notif {notif}))))
+
+(defwidget recent-notification-row [notif]
+  (eventbox :class "recent-notification-hitbox"
+            :cursor "pointer"
+            :tooltip "Abrir no aplicativo"
+            :onclick "gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications --method org.freedesktop.Notifications.InvokeDefaultAction ${notif.id} >/dev/null 2>&1"
+    (box :class "recent-notification-row ${notif.app_class} urgency-${notif.urgency}"
+         :orientation "vertical"
+         :space-evenly false
+      (box :class "recent-notification-meta"
+           :orientation "horizontal"
+           :space-evenly false
+        (label :class "recent-notification-source"
+               :halign "start"
+               :hexpand true
+               :truncate true
+               :limit-width 24
+               :text {notif.app_label})
+        (label :class "recent-notification-time"
+               :halign "end"
+               :text {notif.created_at}))
+      (label :class "recent-notification-summary"
+             :halign "start"
+             :justify "left"
+             :truncate true
+             :limit-width 30
+             :text {notif.summary}))))
+
+(defwidget notification-history-panel []
+  (box :class "notification-history-panel"
+       :orientation "vertical"
+       :vexpand true
+       :space-evenly false
+    (box :class "notification-history-header"
+         :orientation "horizontal"
+         :space-evenly false
+      (label :class "notification-history-icon" :text "󰂚")
+      (label :class "notification-history-title"
+             :halign "start"
+             :hexpand true
+             :text "NOTIFICACOES RECENTES")
+      (label :class "notification-history-limit"
+             :text {arraylength(notification_state.history)}))
+    (scroll :class "notification-history-scroll"
+            :vscroll true
+            :hscroll false
+            :vexpand true
+      (box :class "notification-history-list"
+           :orientation "vertical"
+           :space-evenly false
+        (for notif in {notification_state.history}
+          (recent-notification-row :notif {notif}))))
+    (label :class "notification-history-hint"
+           :halign "start"
+           :text "Clique para abrir • historico da sessao")))
+
+(defwindow notification-history
+  :monitor '[1, 0]'
+  :geometry (geometry :x "18px"
+                      :y "58px"
+                      :width "288px"
+                      :height "356px"
+                      :anchor "top left")
+  :stacking "fg"
+  :exclusive "false"
+  :focusable "false"
+  (revealer :transition "slideright"
+            :reveal widgets-visible
+            :duration "420ms"
+    (notification-history-panel)))

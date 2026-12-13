@@ -1,1 +1,16 @@
 /.config/ncspot/userstate.cbor
+
+# Generated runtime data and local backups.
+__pycache__/
+*.py[cod]
+*.bak
+*.bak.*
+*.bak-*
+.backup-*/
+/.cache/wal/schemes/
+/live_wallpaper/vendor/
+/live_wallpaper/backups/
+/live_wallpaper/reports/
+
+# Optional local video larger than 100 MiB; distribute separately from Git.
+/wallpapers/live/502b3db6de_nissan-skyline-r33-x-minecraft-live-wallpaper-wallsflow-com.mp4

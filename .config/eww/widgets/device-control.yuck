@@ -23,9 +23,11 @@
                :hexpand "true"
                :value current-volume
                :orientation "horizontal"
-               :max 101
+               :max 130
                :min 0
-               :onchange "pactl set-sink-volume $(pactl get-default-sink) {}%")))
+               :round-digits 0
+               :timeout "1s"
+               :onchange "~/.config/eww/scripts/set-volume.sh '{}'")))
 
 
 ;; Brightness ;;
@@ -56,6 +58,16 @@
         :space-evenly "false"
     (button :class "bluetooth-icon-control"
             :onclick "~/.config/eww/scripts/bluetuith.sh" bluetooth-status))))
+
+;; Monitor audio output ;;
+(defwidget audio-output-control []
+  (eventbox :cursor "pointer"
+    (box :class "audio-output-control"
+         :orientation "vertical"
+         :space-evenly "false"
+      (button :class "audio-output-icon-control"
+              :tooltip "Saída de áudio dos monitores"
+              :onclick "~/.config/eww/scripts/audio-output-menu.sh" "󰍹"))))
 
 ;; Idle ;;
 (defwidget idle-control []
@@ -110,6 +122,7 @@
         :hexpand "true"
         (wifi-control)
         (bluetooth-control)
+        (audio-output-control)
         (idle-control)
         (screenshot-control)))
 
@@ -141,12 +154,15 @@
 ;; device-control ;;
 (defwindow device-control
   :monitor '[1, 0]'
-  :geometry (geometry :x "0.8%"
-                      :y "16px"
-                      :width "320px"
-                      :height "208px"
+  :geometry (geometry :x "18px"
+                      :y "263px"
+                      :width "288px"
+                      :height "176px"
                       :anchor "top right")
   :stacking "fg"
   :exclusive "false"
   :focusable "false"
-  (controls))
+  (revealer :transition "slideleft"
+            :reveal widgets-visible
+            :duration "420ms"
+    (controls)))

@@ -96,3 +96,90 @@
 .notification-card.icon-sender .notification-icon {
   border-radius: 999px;
 }
+
+.notification-history-panel {
+  min-width: 268px;
+  min-height: 336px;
+  padding: 10px;
+  border: 1px solid rgba($foreground, 0.12);
+  border-radius: 12px;
+  background-color: rgba(mix($background, $color4, 95%), 0.96);
+}
+
+.notification-history-header {
+  min-height: 24px;
+  margin-bottom: 5px;
+}
+
+.notification-history-icon {
+  margin-right: 7px;
+  color: $color4;
+  font-size: 1.05rem;
+}
+
+.notification-history-title {
+  color: $foreground;
+  font-size: 0.72rem;
+  letter-spacing: 0.7px;
+}
+
+.notification-history-limit {
+  min-width: 20px;
+  min-height: 20px;
+  border-radius: 999px;
+  background-color: mix($background, $color4, 72%);
+  color: $foreground;
+  font-size: 0.68rem;
+}
+
+.notification-history-scroll {
+  min-height: 278px;
+}
+
+.notification-history-scroll scrollbar {
+  background-color: transparent;
+}
+
+.notification-history-scroll scrollbar slider {
+  min-width: 4px;
+  min-height: 24px;
+  border-radius: 999px;
+  background-color: rgba($color4, 0.52);
+}
+
+.notification-history-list {
+  min-height: 0;
+}
+
+.recent-notification-row {
+  min-height: 29px;
+  margin-bottom: 4px;
+  padding: 3px 7px;
+  border-left: 2px solid rgba($color4, 0.62);
+  border-radius: 5px;
+  background-color: rgba(mix($background, $color4, 88%), 0.82);
+}
+
+.recent-notification-row.urgency-critical {
+  border-left-color: $color1;
+}
+
+.recent-notification-hitbox:hover .recent-notification-row {
+  background-color: rgba(mix($background, $color4, 78%), 0.92);
+}
+
+.recent-notification-source,
+.recent-notification-time {
+  color: mix($foreground, $background, 66%);
+  font-size: 0.62rem;
+}
+
+.recent-notification-summary {
+  color: $foreground;
+  font-size: 0.75rem;
+}
+
+.notification-history-hint {
+  color: mix($foreground, $background, 58%);
+  font-size: 0.58rem;
+}

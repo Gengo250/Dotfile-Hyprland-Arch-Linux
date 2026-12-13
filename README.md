@@ -4,6 +4,10 @@ Personal Hyprland desktop for Arch Linux: a Lua-based Hyprland configuration,
 Eww widgets and notifications, wallpaper-driven colors, a cinematic wallpaper
 selector, and a terminal-focused workflow.
 
+Updated from the working desktop on 2026-12-13. The active Neovim (LazyVim),
+Fastfetch, Cava, Pywal templates and PipeWire settings are included alongside
+the customized Zenities files.
+
 > This is a personal dotfiles repository. Read the installation notes before
 > applying it: it links files into `$HOME` and contains machine-specific paths
 > and monitor rules.
@@ -20,6 +24,10 @@ selector, and a terminal-focused workflow.
   workflow.
 - A fullscreen QML wallpaper carousel, launched with `SUPER + SHIFT + W`, with
   a Rofi fallback.
+- A live wallpaper carousel on `SUPER + J`, with a supervised controller,
+  asynchronous video preparation and static fallback.
+- One Eww bar per monitor, serialized startup/recovery, notification history
+  and a monitor-audio output selector that preserves Bluetooth priority.
 - Wallpaper synchronization for the Pixie SDDM theme through user systemd
   units.
 - Kitty, Neovim, Yazi, Fastfetch, Rofi, Zsh/Powerlevel10k, Cava and more.
@@ -44,9 +52,13 @@ selector, and a terminal-focused workflow.
 │   ├── rofi/                 # Application, power and wallpaper menus
 │   ├── systemd/user/         # SDDM wallpaper-sync path and service units
 │   ├── wallpaper-selector/   # QML wallpaper carousel
+│   ├── pipewire/             # Automatic Bluetooth output selection
+│   ├── cava/, wal/templates/ # Audio visualizer and wallpaper color templates
 │   ├── kitty/, nvim/, yazi/  # Terminal and editor workflow
 │   └── fastfetch/, ncspot/, waybar/ and other application settings
 ├── scripts/                  # Launchers, wallpaper tools and desktop helpers
+├── live_wallpaper/           # Supervised live controller, units and tests
+├── .local/bin/               # Wallpaper controller link and Obsidian launcher
 ├── wallpapers/               # Wallpaper collection and previews
 ├── screenshots/              # README images
 ├── INSTALL.sh                # Automated installer for a fresh Arch setup
@@ -60,6 +72,10 @@ selector, and a terminal-focused workflow.
   `pywal`, `kitty`, `yazi`, `neovim`, `jq`, `ImageMagick`, `playerctl`,
   `pamixer`, `brightnessctl` and `NetworkManager`.
 - For the QML wallpaper selector: Qt 6 with `qmlscene` and `qmllint`.
+- For audio routing and notification sounds: PipeWire/PulseAudio tools
+  (`pactl`, `pw-play`), `python-dbus` and `python-gobject`.
+- For live wallpapers: Python 3, `ffmpeg`, `ffprobe`, user systemd and the
+  local mpvpaper 1.9 build described in `live_wallpaper/README.md`.
 - Optional: `cava`, `ncspot`, `fastfetch`, `bluetuith`, `pavucontrol`,
   `hyprshot`, `ffmpeg` and the Pixie SDDM theme.
 
@@ -70,10 +86,14 @@ system. Package names can change between Arch repositories and the AUR.
 
 ### Automated installer
 
-The supported installation path is `INSTALL.sh`. It installs the required Arch
+`INSTALL.sh` is the inherited base installer. It installs the base Arch
 and AUR packages, backs up existing configuration, applies the dotfiles with
 GNU Stow, builds Eww with Wayland support, enables NetworkManager and Bluetooth,
 sets Zsh as the login shell, then reboots the machine.
+
+It does not build or register the supervised live wallpaper controller. Follow
+the live wallpaper setup below separately. The installer has not been rerun
+as part of this synchronization.
 
 The installer expects this repository to be located at `~/zenities` because its
 paths are intentionally explicit. For a new setup, run:
@@ -114,8 +134,17 @@ After linking, restart the relevant processes or reload Hyprland:
 
 ```bash
 hyprctl reload
-eww open-many bar notifications
+~/.config/eww/scripts/open-bars.sh --watch
 ```
+
+Existing `~/.config/nvim`, `~/.config/fastfetch`, `~/.config/cava`,
+`~/.config/wal/templates`, `~/.config/pipewire` and `~/live_wallpaper` may be
+regular directories on this machine. Resolve Stow conflicts deliberately
+before applying these files to an existing desktop.
+
+The Obsidian shortcut uses `.local/bin/obsidian-pdf-fixed`, which expects an
+Obsidian AppImage or the local Electron installation named in that script.
+These application binaries are not bundled.
 
 ## Wallpaper workflow
 
@@ -133,9 +162,38 @@ falls back to the Rofi selector.
 ```
 
 The selector reads numbered images from `~/wallpapers` and uses the
-`preview-*.jpg` files for its previews. The `wallpaperctl` helper supports
-static and live wallpapers; live wallpapers require `mpvpaper` and may use
-`ffmpeg` to provide a still image to SDDM.
+`preview-*.jpg` files for its previews. The supervised live controller is
+`~/.local/bin/wallpaperctl`, linked to `~/live_wallpaper/wallpaperctl.py`.
+The older `~/scripts/wallpaperctl` is preserved as legacy code; the live
+selectors use the supervised controller.
+
+### Live wallpapers
+
+After linking the dotfiles, build the local renderer and register its user
+units (see `live_wallpaper/README.md` for build prerequisites and behavior):
+
+```bash
+cd ~/live_wallpaper
+./scripts/build-mpvpaper-1.9.sh
+./scripts/install-user.sh
+```
+
+Press `SUPER + J` for the live carousel. Videos are read from
+`~/wallpapers/live`; posters and derived videos are generated outside the
+repository. The controller applies a shared still image to Pywal, Hyprlock
+and SDDM while systemd supervises the live renderer.
+
+```bash
+~/scripts/select_live_wallpaper.sh --validate
+~/.local/bin/wallpaperctl status
+```
+
+The local collection includes an optional 132 MiB Nissan Skyline video. It is
+excluded by `.gitignore` because of its size and must be obtained separately
+after cloning. Compiled renderer binaries, runtime state, scheme caches and
+new local backups are excluded from synchronization/versioning. The small
+top-level Pywal color files are retained as initial theme assets; templates
+in `.config/wal/templates` regenerate them when changing wallpaper.
 
 ### SDDM wallpaper synchronization
 
@@ -159,7 +217,7 @@ home directory. Ensure that directory has been created by the Pixie setup.
 | `SUPER + SHIFT + RETURN` | Floating Kitty with tmux |
 | `SUPER + SPACE` | Rofi application launcher |
 | `SUPER + M` / `SUPER + SHIFT + M` | Yazi / floating Yazi |
-| `SUPER + B` | Firefox |
+| `SUPER + B` | Zen Browser |
 | `SUPER + E` | Nautilus |
 | `SUPER + C` | VS Code |
 | `SUPER + SHIFT + C` | Codex in Kitty |
@@ -170,6 +228,8 @@ home directory. Ensure that directory has been created by the Pixie setup.
 | `SUPER + R` | Recover/restart Eww bar and notifications |
 | `SUPER + H` | Toggle the Eww widget set |
 | `SUPER + SHIFT + W` | QML wallpaper selector (Rofi fallback) |
+| `SUPER + J` | Live wallpaper selector (QML with Rofi fallback) |
+| `SUPER + O` | Obsidian through the local PDF-compatible launcher |
 | `SUPER + PRINT` / `SUPER + SHIFT + S` | Output / region screenshot |
 
 ### Window management

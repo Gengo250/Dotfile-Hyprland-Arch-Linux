@@ -12,7 +12,10 @@
 
 (defwindow custom-calendar
   :monitor '[1, 0]'
-  :geometry (geometry :x "0.8%" :y "832px" :width "320px" :height "208px" :anchor "top right")
-  :stacking "bg"
+  :geometry (geometry :x "18px" :y "615px" :width "288px" :height "176px" :anchor "top left")
+  :stacking "fg"
   :focusable false
-  (calendar-widget))
+  (revealer :transition "slideright"
+            :reveal widgets-visible
+            :duration "420ms"
+    (calendar-widget)))

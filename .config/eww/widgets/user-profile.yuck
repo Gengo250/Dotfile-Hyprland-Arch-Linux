@@ -7,7 +7,7 @@
   (box :class "user-profile-card"
        :orientation "horizontal"
        :space-evenly "false"
-       :spacing 10
+       :spacing 8
        :halign "fill"
        :valign "fill"
        :hexpand "true"
@@ -20,8 +20,8 @@
          :valign "center"
       (image :class "profile-gif"
              :path "${EWW_CONFIG_DIR}/assets/hiyuki-profile.gif"
-             :image-width 132
-             :image-height 88
+             :image-width 112
+             :image-height 75
              :preserve-aspect-ratio true)
       (label :class "profile-gif-caption"
            ))
@@ -67,12 +67,15 @@
 
 (defwindow user-profile
   :monitor '[1, 0]'
-  :geometry (geometry :x "0.8%"
-                      :y "232px"
-                      :width "320px"
-                      :height "160px"
+  :geometry (geometry :x "18px"
+                      :y "451px"
+                      :width "288px"
+                      :height "132px"
                       :anchor "top right")
-  :stacking "bg"
+  :stacking "fg"
   :exclusive "false"
   :focusable "false"
-  (user-profile-card))
+  (revealer :transition "slideleft"
+            :reveal widgets-visible
+            :duration "420ms"
+    (user-profile-card)))

@@ -1,5 +1,5 @@
 .music-widget {
-  padding: 12px;
+  padding: 10px;
   border-radius: 12px;
   background-color: $background;
   color: $foreground;
@@ -27,15 +27,15 @@
   background-position: center;
   background-repeat: no-repeat;
   background-color: mix($background, $foreground, 70%);
-  min-height: 120px;
-  min-width: 120px;
+  min-height: 96px;
+  min-width: 96px;
   margin: 4px 8px 4px 4px;
   border-radius: 8px;
 }
 
 .parentbox-widget{
   padding: 0 4px;
-	min-width: 150px;
+	min-width: 120px;
 }
 
 .artist-widget{

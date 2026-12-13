@@ -1,0 +1,16 @@
+[Unit]
+Description=Wallpaper estatico supervisionado por Hyprpaper
+Documentation=file:///home/gengo/live_wallpaper/README.md
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/hyprpaper
+Restart=on-failure
+RestartSec=2s
+KillMode=control-group
+TimeoutStopSec=5s
+
+[Install]
+WantedBy=graphical-session.target

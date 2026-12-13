@@ -10,8 +10,8 @@
          :vexpand "true"
          :hexpand "true"
       (box :class "song-cover-art-widget"
-           :width 120
-           :height 120
+           :width 96
+           :height 96
            :halign "center"
            :valign "center"
            :vexpand "false"
@@ -27,12 +27,12 @@
         (label :text {music != "" ? "${music}" : "No music playing"}
                :xalign 0
                :truncate "true"
-               :limit-width "25")
+               :limit-width "18")
         (label :text {artist != "" ? "${artist}" : "No artist"}
                :xalign 0
                :truncate "true"
                :class "artist-widget"
-               :limit-width "25")
+               :limit-width "18")
         (scale :class "musicbar-widget"
                :value {current-music-seek != '' ? "${current-music-seek}" : "0"}
                :orientation "horizontal"
@@ -51,6 +51,10 @@
 
 (defwindow music-window
   :monitor '[1, 0]'
-  :geometry (geometry :x "0.8%" :y "616px" :width "320px" :height "208px" :anchor "top right")
-  :stacking "bg"
-  (music-widget))
+  :geometry (geometry :x "18px" :y "429px" :width "288px" :height "176px" :anchor "top left")
+  :stacking "fg"
+  :focusable "false"
+  (revealer :transition "slideright"
+            :reveal widgets-visible
+            :duration "420ms"
+    (music-widget)))

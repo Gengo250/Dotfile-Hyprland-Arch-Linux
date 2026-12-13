@@ -143,9 +143,11 @@
         (scale :class "volbar"
                :value current-volume
                :orientation "horizontal"
-               :max 101
+               :max 130
                :min 0
-               :onchange "pactl set-sink-volume @DEFAULT_SINK@ {}%")))))
+               :round-digits 0
+               :timeout "1s"
+               :onchange "~/.config/eww/scripts/set-volume.sh '{}'")))))
 
 ;; Brightness ;;
 (defwidget brightness []

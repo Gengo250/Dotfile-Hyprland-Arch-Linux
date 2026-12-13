@@ -10,7 +10,9 @@ import os
 from pathlib import Path
 import re
 import signal
+import subprocess
 import sys
+import time
 from urllib.parse import unquote, urlparse
 
 import dbus
@@ -26,13 +28,22 @@ INTERFACE = "org.freedesktop.Notifications"
 OBJECT_PATH = "/org/freedesktop/Notifications"
 DEFAULT_TIMEOUT_MS = 10_000
 MAX_NOTIFICATIONS = 5
+MAX_RECENT_NOTIFICATIONS = 50
 MAX_ICON_BYTES = 4 * 1024 * 1024
 MAX_FILE_BYTES = 8 * 1024 * 1024
+MAX_SOUND_BYTES = 2 * 1024 * 1024
 MAX_IMAGE_SIDE = 512
 OUTPUT_IMAGE_SIDE = 96
+MAX_SOUND_PROCESSES = 4
 
 CONFIG_DIR = Path(__file__).resolve().parent.parent
 FALLBACK_ICON = CONFIG_DIR / "icons" / "bell-solid.svg"
+DISCORD_SOUND = CONFIG_DIR / "sounds" / "discord-message.mp3"
+PW_PLAY = Path("/usr/bin/pw-play")
+GTK_LAUNCH = Path("/usr/bin/gtk-launch")
+SOUND_SUFFIXES = (".mp3", ".oga", ".ogg", ".wav", ".flac")
+SOUND_NAME_PATTERN = re.compile(r"^[A-Za-z0-9._-]+$")
+DESKTOP_ENTRY_PATTERN = re.compile(r"^[A-Za-z0-9._-]+$")
 RUNTIME_ROOT = Path(
     os.environ.get("XDG_RUNTIME_DIR")
     or os.environ.get("XDG_CACHE_HOME")
@@ -51,7 +62,14 @@ APP_ICONS = {
     ),
 }
 
+APP_DESKTOP_ENTRIES = {
+    "app-discord": "discord",
+    "app-chrome": "google-chrome",
+}
+
 MAIN_LOOP: GLib.MainLoop | None = None
+SOUND_PROCESSES: set[subprocess.Popen] = set()
+SOUND_REAPER_SOURCE = 0
 
 
 def prepare_cache() -> None:
@@ -83,6 +101,18 @@ def hint_value(hints: dict, *names: str):
     return None
 
 
+def hint_boolean(hints: dict, name: str) -> bool:
+    value = hint_value(hints, name)
+    if value is None:
+        return False
+    if isinstance(value, str):
+        return value.strip().lower() in ("1", "true", "yes", "on")
+    try:
+        return bool(value)
+    except (TypeError, ValueError):
+        return False
+
+
 def classify_app(app_name: str, desktop_entry: str, app_icon: str) -> tuple[str, str]:
     identity = " ".join((app_name, desktop_entry, app_icon)).lower()
     if "discord" in identity:
@@ -99,6 +129,41 @@ def urgency_name(value: object) -> str:
     except (TypeError, ValueError):
         urgency = 1
     return {0: "low", 2: "critical"}.get(urgency, "normal")
+
+
+def default_action_key(actions: object) -> str:
+    try:
+        values = [str(value) for value in actions]
+    except TypeError:
+        return ""
+    for index in range(0, len(values) - 1, 2):
+        if values[index] == "default":
+            return "default"
+    return ""
+
+
+def desktop_entry_name(value: object, app_class: str) -> str:
+    name = str(value or "").strip().removesuffix(".desktop")
+    if name and DESKTOP_ENTRY_PATTERN.fullmatch(name):
+        return name
+    return APP_DESKTOP_ENTRIES.get(app_class, "")
+
+
+def launch_desktop_entry(name: str) -> bool:
+    if not name or not DESKTOP_ENTRY_PATTERN.fullmatch(name) or not GTK_LAUNCH.is_file():
+        return False
+    try:
+        subprocess.Popen(
+            [str(GTK_LAUNCH), name],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            close_fds=True,
+            start_new_session=True,
+        )
+    except OSError:
+        return False
+    return True
 
 
 def cache_path(notification_id: int, payload: bytes) -> Path:
@@ -185,6 +250,107 @@ def local_path(value: object) -> Path | None:
     except OSError:
         return None
     return path
+
+
+def local_sound_path(value: object) -> Path | None:
+    raw = str(value or "").strip()
+    if not raw:
+        return None
+    parsed = urlparse(raw)
+    if parsed.scheme:
+        if parsed.scheme != "file" or parsed.netloc not in ("", "localhost"):
+            return None
+        raw = unquote(parsed.path)
+    candidate = Path(raw).expanduser()
+    if not candidate.is_absolute() or candidate.is_symlink():
+        return None
+    try:
+        path = candidate.resolve(strict=True)
+        if (
+            not path.is_file()
+            or path.suffix.lower() not in SOUND_SUFFIXES
+            or path.stat().st_size > MAX_SOUND_BYTES
+        ):
+            return None
+    except (OSError, RuntimeError):
+        return None
+    return path
+
+
+def sound_from_name(value: object) -> Path | None:
+    name = str(value or "").strip()
+    if not name or not SOUND_NAME_PATTERN.fullmatch(name):
+        return None
+    for root in sorted(Path("/usr/share/sounds").glob("*/stereo")):
+        for suffix in SOUND_SUFFIXES:
+            candidate = local_sound_path(root / f"{name}{suffix}")
+            if candidate is not None:
+                return candidate
+    return None
+
+
+def choose_sound(app_class: str, hints: dict) -> Path | None:
+    if hint_boolean(hints, "suppress-sound"):
+        return None
+
+    sound_file = local_sound_path(hint_value(hints, "sound-file"))
+    if sound_file is not None:
+        return sound_file
+
+    sound_name = sound_from_name(hint_value(hints, "sound-name"))
+    if sound_name is not None:
+        return sound_name
+
+    if app_class == "app-discord":
+        return local_sound_path(DISCORD_SOUND)
+    return None
+
+
+def collect_sound_processes() -> None:
+    for process in tuple(SOUND_PROCESSES):
+        if process.poll() is not None:
+            SOUND_PROCESSES.discard(process)
+
+
+def reap_sound_processes() -> bool:
+    global SOUND_REAPER_SOURCE
+    collect_sound_processes()
+    if SOUND_PROCESSES:
+        return GLib.SOURCE_CONTINUE
+    SOUND_REAPER_SOURCE = 0
+    return GLib.SOURCE_REMOVE
+
+
+def play_sound(path: Path | None) -> None:
+    global SOUND_REAPER_SOURCE
+    if path is None or not PW_PLAY.is_file():
+        return
+    collect_sound_processes()
+    if len(SOUND_PROCESSES) >= MAX_SOUND_PROCESSES:
+        return
+    try:
+        process = subprocess.Popen(
+            [
+                str(PW_PLAY),
+                "--media-category",
+                "Playback",
+                "--media-role",
+                "Notification",
+                "--volume",
+                "0.80",
+                str(path),
+            ],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            close_fds=True,
+            start_new_session=True,
+        )
+    except OSError:
+        return
+    SOUND_PROCESSES.add(process)
+    if not SOUND_REAPER_SOURCE:
+        SOUND_REAPER_SOURCE = GLib.timeout_add_seconds(1, reap_sound_processes)
 
 
 def resolve_icon_name(name: object) -> Path | None:
@@ -282,6 +448,8 @@ class Notification:
         icon_path: str,
         icon_kind: str,
         urgency: str,
+        default_action: str,
+        desktop_entry: str,
     ) -> None:
         self.id = notification_id
         self.app_class = app_class
@@ -291,7 +459,13 @@ class Notification:
         self.icon_path = icon_path
         self.icon_kind = icon_kind
         self.urgency = urgency
+        self.default_action = default_action
+        self.desktop_entry = desktop_entry
         self.timer_source = 0
+
+    @property
+    def activatable(self) -> bool:
+        return bool(self.default_action or self.desktop_entry)
 
     def as_dict(self) -> dict:
         return {
@@ -303,6 +477,18 @@ class Notification:
             "icon_path": self.icon_path,
             "icon_kind": self.icon_kind,
             "urgency": self.urgency,
+            "activatable": self.activatable,
+        }
+
+    def as_history_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "app_class": self.app_class,
+            "app_label": self.app_label,
+            "summary": self.summary,
+            "urgency": self.urgency,
+            "created_at": time.strftime("%H:%M"),
+            "activatable": self.activatable,
         }
 
 
@@ -317,6 +503,8 @@ class NotificationServer(dbus.service.Object):
         super().__init__(self.bus_name, OBJECT_PATH)
         self.notifications: dict[int, Notification] = {}
         self.order: list[int] = []
+        self.history: list[dict] = []
+        self.activation_targets: dict[int, tuple[str, str]] = {}
         self.next_id = 1
         self.emit_state()
 
@@ -328,7 +516,8 @@ class NotificationServer(dbus.service.Object):
         return notification_id
 
     def emit_state(self) -> None:
-        payload = [self.notifications[item].as_dict() for item in self.order if item in self.notifications]
+        active = [self.notifications[item].as_dict() for item in self.order if item in self.notifications]
+        payload = {"active": active, "history": self.history}
         try:
             print(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), flush=True)
         except BrokenPipeError:
@@ -372,7 +561,7 @@ class NotificationServer(dbus.service.Object):
 
     @dbus.service.method(INTERFACE, out_signature="as")
     def GetCapabilities(self):
-        return ["body", "icon-static"]
+        return ["actions", "body", "icon-static", "sound"]
 
     @dbus.service.method(
         INTERFACE,
@@ -380,7 +569,6 @@ class NotificationServer(dbus.service.Object):
         out_signature="u",
     )
     def Notify(self, app_name, replaces_id, app_icon, summary, body, actions, hints, timeout):
-        del actions
         requested_id = int(replaces_id)
         notification_id = requested_id if requested_id in self.notifications else self.allocate_id()
 
@@ -388,13 +576,15 @@ class NotificationServer(dbus.service.Object):
         if old is not None:
             self.remove_notification(notification_id, 4, emit=False)
 
-        desktop_entry = str(hint_value(hints, "desktop-entry") or "")
-        app_class, app_label = classify_app(str(app_name), desktop_entry, str(app_icon))
+        desktop_entry_hint = str(hint_value(hints, "desktop-entry") or "")
+        app_class, app_label = classify_app(str(app_name), desktop_entry_hint, str(app_icon))
+        default_action = default_action_key(actions)
+        desktop_entry = desktop_entry_name(desktop_entry_hint, app_class)
         icon_path, icon_kind = choose_icon(
             notification_id,
             app_class,
             app_icon,
-            desktop_entry,
+            desktop_entry_hint,
             hints,
         )
         item = Notification(
@@ -406,10 +596,20 @@ class NotificationServer(dbus.service.Object):
             icon_path=icon_path,
             icon_kind=icon_kind,
             urgency=urgency_name(hint_value(hints, "urgency")),
+            default_action=default_action,
+            desktop_entry=desktop_entry,
         )
         self.notifications[notification_id] = item
         self.order.insert(0, notification_id)
+        self.history = [entry for entry in self.history if entry["id"] != notification_id]
+        self.history.insert(0, item.as_history_dict())
+        self.activation_targets[notification_id] = (default_action, desktop_entry)
+        removed_history = self.history[MAX_RECENT_NOTIFICATIONS:]
+        del self.history[MAX_RECENT_NOTIFICATIONS:]
+        for entry in removed_history:
+            self.activation_targets.pop(entry["id"], None)
         self.schedule_timeout(item, int(timeout))
+        play_sound(choose_sound(app_class, hints))
 
         while len(self.order) > MAX_NOTIFICATIONS:
             self.remove_notification(self.order[-1], 4)
@@ -422,6 +622,21 @@ class NotificationServer(dbus.service.Object):
         if self.remove_notification(int(notification_id), 3):
             self.emit_state()
 
+    @dbus.service.method(INTERFACE, in_signature="u", out_signature="b")
+    def InvokeDefaultAction(self, notification_id):
+        notification_id = int(notification_id)
+        default_action, desktop_entry = self.activation_targets.get(notification_id, ("", ""))
+        activated = False
+        if default_action:
+            self.ActionInvoked(notification_id, default_action)
+            activated = True
+        elif desktop_entry:
+            activated = launch_desktop_entry(desktop_entry)
+
+        if activated and self.remove_notification(notification_id, 2):
+            self.emit_state()
+        return dbus.Boolean(activated)
+
     @dbus.service.method(INTERFACE, out_signature="ssss")
     def GetServerInformation(self):
         return ("Eww Notifications", "Sistema Local", "2.0", "1.2")
@@ -430,14 +645,28 @@ class NotificationServer(dbus.service.Object):
     def NotificationClosed(self, notification_id, reason):
         pass
 
+    @dbus.service.signal(INTERFACE, signature="us")
+    def ActionInvoked(self, notification_id, action_key):
+        pass
+
 
 def self_test() -> int:
     assert clean_text('A "quoted"\n${value}', 120) == 'A "quoted" ${value}'
     assert classify_app("Discord", "", "")[0] == "app-discord"
     assert classify_app("Google Chrome", "", "")[0] == "app-chrome"
+    assert default_action_key(["default", "Abrir", "dismiss", "Ignorar"]) == "default"
+    assert default_action_key(["dismiss", "Ignorar"]) == ""
+    assert desktop_entry_name("discord.desktop", "app-discord") == "discord"
+    assert desktop_entry_name("../../bin/sh", "app-discord") == "discord"
     assert local_path("https://example.com/icon.png") is None
     assert urgency_name(dbus.Byte(0)) == "low"
     assert urgency_name(dbus.Byte(2)) == "critical"
+    assert hint_boolean({"suppress-sound": dbus.Boolean(True)}, "suppress-sound")
+    assert choose_sound("app-discord", {"suppress-sound": dbus.Boolean(True)}) is None
+    assert choose_sound("app-discord", {}) == DISCORD_SOUND
+    assert sound_from_name("message-new-instant") is not None
+    assert sound_from_name("../../etc/passwd") is None
+    assert local_sound_path("https://example.com/sound.mp3") is None
     invalid_raw = (1024, 1, 4, True, 8, 4, bytes(4))
     assert image_from_raw(invalid_raw, 1) is None
     encoded = json.dumps(
@@ -445,6 +674,21 @@ def self_test() -> int:
         ensure_ascii=False,
     )
     assert '\\"' in encoded and "ç" in encoded
+    sample = Notification(
+        1,
+        "app-default",
+        "Sistema",
+        "Resumo",
+        "Corpo",
+        "",
+        "fallback",
+        "normal",
+        "default",
+        "",
+    )
+    history = sample.as_history_dict()
+    assert history["summary"] == "Resumo" and re.fullmatch(r"\d{2}:\d{2}", history["created_at"])
+    assert history["activatable"]
     print("notification-handler-self-test: ok")
     return 0
 

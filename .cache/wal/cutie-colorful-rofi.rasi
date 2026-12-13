@@ -10,12 +10,12 @@
 
 * {
     font:                        "Iosevka 14";
-    background:                  #101315;
-    background-alt:              #101315CC;
-    foreground:                  #c4c8c7;
-    selected:                    #2C668D;
-    active:                      #9D6492;
-    urgent:                      #A29368;
+    background:                  #0c0e0a;
+    background-alt:              #0c0e0aCC;
+    foreground:                  #e4aa9f;
+    selected:                    #DD1920;
+    active:                      #E3332D;
+    urgent:                      #E2181C;
 }
 
 window {
@@ -53,7 +53,7 @@ inputbar {
     spacing:                     10px;
     padding:                     75px 60px;
     background-color:            transparent;
-    background-image:            url("/home/gengo/wallpapers/132.jpg", width);
+    background-image:            url("/home/gengo/wallpapers/180.jpg", width);
     text-color:                  @foreground;
     orientation:                 horizontal;
     children:                    [ "textbox-prompt-colon", "entry", "dummy", "mode-switcher" ];

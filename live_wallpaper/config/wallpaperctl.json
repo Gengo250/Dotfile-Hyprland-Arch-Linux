@@ -1,0 +1,17 @@
+{
+  "auto_policy": "pause",
+  "auto_mode": "FULL",
+  "derive_video": true,
+  "derive_async": true,
+  "derive_threads": 2,
+  "derive_cpu_quota": 200,
+  "derive_timeout": 1800,
+  "max_width": 1920,
+  "max_fps": 30.0,
+  "poster_at": 1.0,
+  "fit_mode": "cover",
+  "require_hwdec": true,
+  "apply_theme": true,
+  "sync_sddm": true,
+  "health_timeout": 12.0
+}

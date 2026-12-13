@@ -2,13 +2,21 @@
 
 set -eu
 
-WIDGETS="device-control user-profile resource-monitor music-window custom-calendar"
+WIDGETS="device-control user-profile resource-monitor notification-history music-window custom-calendar"
+TRANSITION_SECONDS="0.46"
 LOCK_FILE="${XDG_RUNTIME_DIR:-/tmp}/eww-widgets.lock"
 exec 9>"$LOCK_FILE"
 flock -n 9 || exit 0
 
 recover_eww() {
   "$HOME/scripts/launch.sh" 9>&-
+}
+
+open_widget_set() {
+  timeout 3 eww update widgets-visible=false 9>&- </dev/null >/dev/null 2>&1 &&
+    timeout 8 eww open-many $WIDGETS 9>&- </dev/null >/dev/null 2>&1 || return 1
+  sleep 0.05
+  timeout 3 eww update widgets-visible=true 9>&- </dev/null >/dev/null 2>&1
 }
 
 if ! timeout 2 eww ping </dev/null >/dev/null 2>&1; then
@@ -31,12 +39,17 @@ for name in $WIDGETS; do
 done
 
 if [ -n "$open_widgets" ]; then
-  if ! timeout 5 eww close $open_widgets 9>&- </dev/null >/dev/null 2>&1; then
+  if ! timeout 3 eww update widgets-visible=false 9>&- </dev/null >/dev/null 2>&1; then
     recover_eww
+  else
+    sleep "$TRANSITION_SECONDS"
+    if ! timeout 5 eww close $open_widgets 9>&- </dev/null >/dev/null 2>&1; then
+      recover_eww
+    fi
   fi
 else
-  if ! timeout 8 eww open-many $WIDGETS 9>&- </dev/null >/dev/null 2>&1; then
+  if ! open_widget_set; then
     recover_eww
-    timeout 8 eww open-many $WIDGETS 9>&- </dev/null >/dev/null 2>&1
+    open_widget_set
   fi
 fi

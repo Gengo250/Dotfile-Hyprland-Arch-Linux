@@ -10,6 +10,7 @@
 (defvar wifi false)
 (defvar music-control false)
 (defvar calendar false)
+(defvar widgets-visible true)
 (defvar eww "eww -c ~/.config/eww/")
 ;;;;;;;;;;;;;;;;;;;;;
 
@@ -26,7 +27,7 @@
 (defpoll wallpapers :interval "10m" :initial "[1,7,8,9,12]" "~/zenities/.config/eww/scripts/get-wallpapers.sh")
 (defpoll has-battery :interval "24h" :initial "false" "~/.config/eww/scripts/is-battery.sh")
 (defpoll clock :interval "10s" "date '+%H:%M'")
-(defpoll current-volume :interval "1s" :initial "0" "pactl get-sink-volume @DEFAULT_SINK@ | awk '{print $5}' | sed 's/%//'")
+(deflisten current-volume "~/.config/eww/scripts/listen-volume.sh")
 (defpoll current-microphone :interval "1s" :initial "0" "~/.config/eww/scripts/get-microphone.sh")
 (defpoll current-brightness :interval "1s" :initial "0" "echo $(( $(brightnessctl get) * 100 / $(brightnessctl max) ))")
 (defpoll current-battery :interval "15s" :initial "0" "~/.config/eww/scripts/get-battery.sh")

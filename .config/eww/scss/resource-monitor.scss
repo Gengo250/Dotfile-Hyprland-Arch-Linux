@@ -11,9 +11,9 @@
 .cpu-bar trough {
   background-color: mix($background, $foreground, 70%);
   border-radius: 8px;
-  min-width: 32px;
-  min-height: 128px;
-  margin: 6px;
+  min-width: 28px;
+  min-height: 104px;
+  margin: 4px;
 }
 
 .memory-bar trough progress {
@@ -41,7 +41,7 @@
 .storage-bar trough progress, 
 .battery-bar trough progress, 
 .cpu-bar trough progress {
-  min-width: 32px;
+  min-width: 28px;
   min-height: 6px;
   border-radius: 6px;
 }

@@ -109,12 +109,15 @@
 ;; resource-monitor ;;
 (defwindow resource-monitor
   :monitor '[1, 0]'
-  :geometry (geometry :x "0.8%"
-                      :y "400px"
-                      :width "320px"
-                      :height "208px"
+  :geometry (geometry :x "18px"
+                      :y "595px"
+                      :width "288px"
+                      :height "176px"
                       :anchor "top right")
-  :stacking "bg"
+  :stacking "fg"
   :exclusive "false"
   :focusable "false"
-  (resources))
+  (revealer :transition "slideleft"
+            :reveal widgets-visible
+            :duration "420ms"
+    (resources)))
