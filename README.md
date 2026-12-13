@@ -86,10 +86,13 @@ system. Package names can change between Arch repositories and the AUR.
 
 ### Automated installer
 
-`INSTALL.sh` is the inherited base installer. It installs the base Arch
+`INSTALL.sh` validates the Git clone and its origin before installing the base Arch
 and AUR packages, backs up existing configuration, applies the dotfiles with
 GNU Stow, builds Eww with Wayland support, enables NetworkManager and Bluetooth,
 sets Zsh as the login shell, then reboots the machine.
+
+The clone and its `.git` directory stay in place. The installer also installs
+the `dotfiles-update` command in `~/.local/bin` for subsequent remote updates.
 
 It does not build or register the supervised live wallpaper controller. Follow
 the live wallpaper setup below separately. The installer has not been rerun
@@ -123,7 +126,7 @@ need, and run:
 ```bash
 cd ~/zenities
 stow --simulate .
-stow .
+stow --no-folding .
 ```
 
 `stow --simulate .` shows the links that would be created. If you choose a
@@ -145,6 +148,81 @@ before applying these files to an existing desktop.
 The Obsidian shortcut uses `.local/bin/obsidian-pdf-fixed`, which expects an
 Obsidian AppImage or the local Electron installation named in that script.
 These application binaries are not bundled.
+
+## Updating an installed desktop
+
+Once installed, check for new versions and apply them with:
+
+```bash
+dotfiles-update --check
+dotfiles-update
+```
+
+The command fetches `origin/main`, advances the local `main` by fast-forward
+and reapplies Stow links for new files. Links owned by this clone are removed
+when their source files are deleted upstream. It keeps the configured remote
+and does not reinstall packages, restart the desktop or reboot.
+
+The installer provides the same update path:
+
+```bash
+bash ~/zenities/INSTALL.sh --update --check
+bash ~/zenities/INSTALL.sh --update
+```
+
+For an existing clone of **this repository** that predates the updater,
+obtain the new command once:
+
+```bash
+cd ~/zenities
+git pull --ff-only origin main
+bash INSTALL.sh --update
+```
+
+The updater checks that `origin` is `Gengo250/Dotfile-Hyprland-Arch-Linux` and
+that `main` tracks `origin/main`. Keep `.git` intact; a ZIP download cannot
+receive Git updates. `bash UPDATE.sh --validate` checks this setup without
+contacting the remote. The HTTPS clone URL in the installation instructions
+allows users to fetch public updates without configuring SSH keys.
+
+### Personal changes and update conflicts
+
+Edits to files untouched by the new commits are preserved. If remote changes
+would overwrite a local edit or an untracked file, Git stops the update.
+Staged changes and local commits also require manual review. The command
+does not create backups or automatic stashes, reset files, or merge divergent
+histories. Inspect your changes with:
+
+```bash
+git -C ~/zenities status --short
+git -C ~/zenities diff
+```
+
+Keep and integrate your personal changes before retrying. Some color and
+wallpaper files are tracked and modified during use, so these protections
+also apply to changes made by the wallpaper tools.
+
+If Stow reports a conflict, the Git checkout may already contain the new
+version. The existing real file is preserved. Resolve that path deliberately,
+then run `dotfiles-update` again; it reapplies links even with zero new commits.
+Only links pointing to this checkout are removed when their source is retired.
+
+After a successful update, reload the components you want to refresh:
+
+```bash
+hyprctl reload
+~/scripts/launch.sh
+```
+
+Applications may need to be reopened. Follow any new package/build requirements
+in this README separately. Updates are requested manually; no background timer
+is installed.
+
+The integration tests use local Git remotes and temporary installation targets:
+
+```bash
+python3 -B -m unittest discover -s tests -p 'test_update.py' -v
+```
 
 ## Wallpaper workflow
 

@@ -1,12 +1,35 @@
 #!/bin/bash
 
+DOTFILES_DIR="$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")"
+case "${1:-}" in
+  --update)
+    shift
+    exec bash "$DOTFILES_DIR/UPDATE.sh" "$@"
+    ;;
+  --help|-h)
+    printf 'Uso: bash INSTALL.sh [--update [--check] [--target DIRETORIO]]\n'
+    printf 'Sem opcoes: instala pacotes, aplica links e reinicia a maquina.\n'
+    printf 'Com --update: atualiza somente os dotfiles, sem reinstalar pacotes.\n'
+    exit 0
+    ;;
+  '') ;;
+  *) printf 'Opcao desconhecida: %s\n' "$1" >&2; exit 1 ;;
+esac
+
+# Keep the clone and its origin: future updates run against this same checkout.
+bash "$DOTFILES_DIR/UPDATE.sh" --validate || exit 1
+if [[ "$DOTFILES_DIR" != "$(readlink -m -- "$HOME/zenities")" ]]; then
+  printf 'Instale a partir do clone em ~/zenities, conforme o README.\n' >&2
+  exit 1
+fi
+
 # Install necessary packages via pacman
 cd $HOME
-sudo pacman -S --noconfirm github-cli stow pamixer brightnessctl playerctl ncspot rofi-wayland hyprlock hypridle hyprpaper yazi neovim bottom networkmanager rustup zsh imagemagick acpi pavucontrol
+sudo pacman -S --noconfirm git github-cli stow pamixer brightnessctl playerctl ncspot rofi-wayland hyprlock hypridle hyprpaper yazi neovim bottom networkmanager rustup zsh imagemagick acpi pavucontrol
 
 # Backup Existing Config
 CONFIG_DIR="$HOME/.config"
-DOTFILES_CONFIG="$HOME/zenities/.config"
+DOTFILES_CONFIG="$DOTFILES_DIR/.config"
 BACKUP_SUFFIX=".bak"
 
 echo "Backing up configuration directories in $CONFIG_DIR based on dotfiles in $DOTFILES_CONFIG"
@@ -48,8 +71,8 @@ else
 fi
 
 echo "Applying dotfiles with stow"
-cd "$HOME/zenities" || { echo "Could not access $HOME/zenities"; exit 1; }
-stow .
+stow --dir "$(dirname -- "$DOTFILES_DIR")" --target "$HOME" \
+  --no-folding --restow "$(basename -- "$DOTFILES_DIR")" || exit 1
 
 # Go back to home directory
 cd $HOME
@@ -69,7 +92,7 @@ echo 'source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme' >> ~/.z
 # Eww installation
 cd $HOME
 
-curl --proto '=https' -- tlsv1.2 -sSf https://sh.rustup.rs | sh
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
 git clone https://github.com/elkowar/eww
 cd eww
@@ -90,6 +113,7 @@ sudo systemctl start bluetooth.service
 chsh -s /usr/bin/zsh
 
 # Reboot the system
+echo "Future updates: dotfiles-update --check, then dotfiles-update"
 echo "Installation complete. The system will now reboot."
 sudo reboot
 

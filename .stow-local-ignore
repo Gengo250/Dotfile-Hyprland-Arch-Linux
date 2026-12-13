@@ -1,0 +1,14 @@
+# Keep repository administration and generated data out of the installed home.
+(^|/)\.git(/|$)
+(^|/)\.gitignore$
+(^|/)\.stow-local-ignore$
+(^|/)(README[^/]*|LICENSE[^/]*)$
+^/(INSTALL|UNINSTALL|UPDATE)\.sh$
+^/tests(/|$)
+^/screenshots(/|$)
+(^|/)__pycache__(/|$)
+\.py[co]$
+\.bak([.-].*)?$
+(^|/)\.backup-[^/]*(/|$)
+^/\.cache/wal/schemes(/|$)
+^/live_wallpaper/(vendor|backups|reports)(/|$)
